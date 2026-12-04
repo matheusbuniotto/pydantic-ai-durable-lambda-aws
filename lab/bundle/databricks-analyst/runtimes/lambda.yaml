@@ -4,6 +4,7 @@ model_map:
   test: test                                       # sem tokens: o handler usa FunctionModel determinístico que chama run_sql_readonly com o SQL do evento
   haiku-direct: anthropic:claude-haiku-5-5         # opcional, API da Anthropic (key em SSM); gasto fora da AWS
   haiku: bedrock:us.anthropic.claude-haiku-5-5     # opcional; BLOQUEADO hoje (cota Bedrock = 0)
+  openrouter: openrouter:anthropic/claude-haiku-4.5  # opcional (OPENROUTER_SSM_PARAM)
 # Defaults não secretos aplicados pelo handler com os.environ.setdefault (a Lambda pode sobrescrever).
 # HOST, WAREHOUSE_ID e SSM_PREFIX vêm do ambiente da função (não ficam no S3).
 tool_env_defaults:

@@ -1,5 +1,5 @@
 # Lab 2 - versões travadas na hora do build (ver scripts/build_zip.sh). O Lambda já traz boto3.
 pydantic-ai-harness[aws-lambda]==0.78.0
-pydantic-ai-slim[bedrock,anthropic]==2.78.0
+pydantic-ai-slim[bedrock,anthropic,openai]==2.78.0
 aws-durable-execution-sdk-python==3.1.0
 PyYAML

@@ -10,6 +10,7 @@ pip install -q --target build/pkg --platform manylinux2014_aarch64 --python-vers
 rm -rf build/pkg/boto3* build/pkg/botocore* build/pkg/s3transfer* build/pkg/jmespath* build/pkg/*.dist-info/RECORD 2>/dev/null || true
 find build/pkg -name '__pycache__' -type d -prune -exec rm -rf {} +
 cp lambda/handler.py build/pkg/
+cp -r lambda/agentpaths build/pkg/
 # opcional: embute o bundle no zip (fallback sem S3). O handler usa BUNDLE_BUCKET quando definido.
 mkdir -p build/pkg/bundle && cp -r bundle/demo-analyst bundle/databricks-analyst bundle/taxi-analyst build/pkg/bundle/ && find build/pkg/bundle -name "__pycache__" -type d -prune -exec rm -rf {} +
 python3 -c "import shutil;shutil.make_archive('build/agent','zip','build/pkg')"

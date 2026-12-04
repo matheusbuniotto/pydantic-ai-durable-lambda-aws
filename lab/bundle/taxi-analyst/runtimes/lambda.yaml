@@ -4,6 +4,7 @@ model_map:
   test: test                                       # sem tokens: o handler roda o plano fixo abaixo com um FunctionModel determinístico
   haiku-direct: anthropic:claude-haiku-5-5         # modelo real (API Anthropic, key em SSM); caminho pronto, desligado por padrão
   haiku: bedrock:us.anthropic.claude-haiku-5-5     # BLOQUEADO hoje (cota Bedrock = 0)
+  openrouter: openrouter:anthropic/claude-haiku-4.5  # opcional (OPENROUTER_SSM_PARAM)
 # Defaults não secretos da tool, aplicados POR AGENTE a cada execução (o que a Lambda definir no ambiente tem prioridade)
 tool_env_defaults:
   DATABRICKS_ALLOWED_SCHEMAS: samples.nyctaxi

@@ -7,10 +7,12 @@ Parameters:
   BucketName:   { Type: String, Default: agent-paths-182313261298-use2 }
   AllowBedrock: { Type: String, Default: "false", AllowedValues: ["true", "false"] }   # Lab 2B (Haiku via Bedrock)
   AnthropicSsmParam: { Type: String, Default: "" }   # Lab 2B-direto: ex. /agent-paths/anthropic-api-key
+  OpenRouterSsmParam: { Type: String, Default: "" }  # opcional: ex. /agent-paths/openrouter/key
   DatabricksSsmPrefix: { Type: String, Default: "" } # tool run_sql_readonly: ex. /agent-paths/databricks (parametros <prefix>/token ou <prefix>/client_id + client_secret)
 Conditions:
   WithBedrock: !Equals [!Ref AllowBedrock, "true"]
   WithSsm: !Not [!Equals [!Ref AnthropicSsmParam, ""]]
+  WithOpenRouter: !Not [!Equals [!Ref OpenRouterSsmParam, ""]]
   WithDatabricks: !Not [!Equals [!Ref DatabricksSsmPrefix, ""]]
 Resources:
   LogGroup:
@@ -69,6 +71,13 @@ Resources:
                   Effect: Allow
                   Action: ssm:GetParameter
                   Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AnthropicSsmParam}"
+                - !Ref "AWS::NoValue"
+              - !If
+                - WithOpenRouter
+                - Sid: ReadOpenRouterKey
+                  Effect: Allow
+                  Action: ssm:GetParameter
+                  Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${OpenRouterSsmParam}"
                 - !Ref "AWS::NoValue"
               - !If
                 - WithDatabricks
