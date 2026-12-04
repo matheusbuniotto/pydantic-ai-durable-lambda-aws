@@ -12,7 +12,7 @@ from aws_durable_execution_sdk_python_testing import DurableFunctionTestRunner
 from moto import mock_aws
 
 from agent.execution import execution_name
-from agent.handlers import runner as handler_mod
+from agent.handlers import lambda_handler as handler_mod
 from agent.toolsets import sql_readonly as rsr
 from agent.toolsets import write_report_s3 as w
 from tests.support.fake_databricks import FakeDatabricks

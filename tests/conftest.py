@@ -40,7 +40,7 @@ def databricks_env(fake_databricks, monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def clear_agent_registry():
-    from agent.handlers import runner as handler_mod
+    from agent.handlers import lambda_handler as handler_mod
 
     handler_mod._REGISTRY._cache.clear()
     yield

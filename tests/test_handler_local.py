@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 from aws_durable_execution_sdk_python_testing import DurableFunctionTestRunner
 
-from agent.handlers import runner as handler_mod
+from agent.handlers import lambda_handler as handler_mod
 
 
 @pytest.fixture

@@ -95,7 +95,7 @@ ROLE=$(aws cloudformation describe-stacks --region us-east-2 --stack-name agent-
 
 ```bash
 aws lambda create-function --region us-east-2 --function-name agentpaths-durable \
-  --runtime python3.13 --architectures arm64 --handler agent.handlers.runner.handler --role "$ROLE" \
+  --runtime python3.13 --architectures arm64 --handler agent.handlers.lambda_handler.handler --role "$ROLE" \
   --zip-file fileb://infra/build/agent.zip --memory-size 512 --timeout 60 --publish \
   --durable-config '{"ExecutionTimeout":900,"RetentionPeriodInDays":1}' \
   --environment 'Variables={MODEL_KEY=test,BUNDLE_BUCKET='$B',BUNDLE_PREFIX=agents/demo-analyst,PYDANTIC_AI_NO_BANNER=1}' \
