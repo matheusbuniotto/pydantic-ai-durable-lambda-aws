@@ -1,0 +1,11 @@
+# Renomeie para imports.tf após revisar. Não destrói recursos existentes — só adota no estado Terraform.
+#
+# Pré-requisito: stack CloudFormation agent-paths-shared ainda provisionou este bucket.
+#
+# import {
+#   to = module.storage.aws_s3_bucket.bundle
+#   id = "agent-paths-182313261298-use2"
+# }
+#
+# Recursos derivados (encryption, public access block, lifecycle) são reconciliados no primeiro
+# terraform plan; revise o plan antes de apply.

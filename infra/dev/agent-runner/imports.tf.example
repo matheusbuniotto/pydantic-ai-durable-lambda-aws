@@ -1,0 +1,36 @@
+# Renomeie para imports.tf quando for migrar sem recriar recursos (stack agent-paths-lab2 + Lambda CLI).
+#
+# Ordem sugerida: role → log group → função → alias. A layer é recurso novo (primeiro apply publica layer.zip).
+#
+# import {
+#   to = module.agent_runner.aws_iam_role.lambda
+#   id = "agentpaths-durable-role"
+# }
+#
+# import {
+#   to = module.agent_runner.aws_cloudwatch_log_group.lambda
+#   id = "/aws/lambda/agentpaths-durable"
+# }
+#
+# import {
+#   to = module.agent_runner.aws_lambda_function.agent
+#   id = "agentpaths-durable"
+# }
+#
+# import {
+#   to = module.agent_runner.aws_lambda_alias.live
+#   id = "agentpaths-durable:live"
+# }
+#
+# import {
+#   to = module.agent_runner.aws_iam_role_policy.least_priv
+#   id = "agentpaths-durable-role:least-priv"
+# }
+#
+# Atenção: durable_config só pode ser definido na criação da função. Se a função já é durable,
+# o import deve preservar a configuração; ajuste durable_execution_timeout / retention no módulo
+# para coincidir com o valor real antes do apply.
+#
+# Depois do import, `terraform plan` pode mostrar:
+# - aws_lambda_layer_version (create) + atualização da função para anexar a layer
+# - drift mínimo em tags / environment — revise antes de apply

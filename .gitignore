@@ -1,5 +1,8 @@
 build/
 infra/build/
+infra/**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
 bin/
 __pycache__/
 *.py[cod]

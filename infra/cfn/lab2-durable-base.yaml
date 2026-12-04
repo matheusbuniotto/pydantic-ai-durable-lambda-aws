@@ -1,3 +1,4 @@
+# Legado: substituído por infra/modules/agent-runner + infra/dev/agent-runner (Terraform). Manter até migração.
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   agent-paths Lab 2 - role de execucao (least privilege) + log group (retencao 1 dia) da Lambda durable.

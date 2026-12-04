@@ -38,7 +38,7 @@ memory/seed.md, memory_stores/notas.yaml   # exemplo, não aplicado nos labs
 ```bash
 cd /workspace/aws-agent-paths/lab && . .venv/bin/activate
 python3 render.py bundle/demo-analyst build/cma --role-arn arn:aws:iam::182313261298:role/ClaudeManagedAgentsSessionRole
-./scripts/build_zip.sh                                     # build/agent.zip, ~14 MB, python3.13 arm64
+./scripts/build_all.sh                                     # layer.zip (~19 MB) + agent.zip (~52 KB), python3.13 arm64
 BUNDLE_LOCAL=bundle/demo-analyst python lambda/test_local.py   # emulador durable, 3 steps, status SUCCEEDED
 python3 scripts/cma_lab.py --agent-id agent_x --dry-run        # plano do Lab 1 e comando do bwrap, sem rede
 ```
