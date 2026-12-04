@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from agentpaths.registry.mount import MountedBundle
 
 
 @dataclass(frozen=True)
@@ -13,14 +16,13 @@ class AgentManifest:
     description: str
     instructions_body: str
     skills: list[str] = field(default_factory=list)
-    tools: list[str] = field(default_factory=list)
     memory_file: str | None = None
     limits: dict[str, Any] = field(default_factory=dict)
     raw: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
-class TestSqlPlanStep:
+class SqlPlanStep:
     name: str
     title: str
     sql: str
@@ -36,10 +38,10 @@ class RuntimeConfig:
     durable: dict[str, Any] = field(default_factory=dict)
 
     @property
-    def test_plan(self) -> list[TestSqlPlanStep]:
+    def test_plan(self) -> list[SqlPlanStep]:
         plan = self.test_mode.get("plan") or []
         return [
-            TestSqlPlanStep(
+            SqlPlanStep(
                 name=str(p["name"]),
                 title=str(p["title"]),
                 sql=str(p["sql"]),
@@ -49,8 +51,15 @@ class RuntimeConfig:
         ]
 
 
-@dataclass(frozen=True)
+@dataclass
 class AgentBundle:
     root: Path
     manifest: AgentManifest
     runtime: RuntimeConfig
+    mounts: MountedBundle | None = None
+
+    @property
+    def tool_names(self) -> frozenset[str]:
+        if self.mounts is None:
+            return frozenset()
+        return self.mounts.tool_names

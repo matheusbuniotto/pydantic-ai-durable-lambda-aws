@@ -13,6 +13,7 @@ os.environ.update(DATABRICKS_HOST=fake.url, DATABRICKS_ALLOW_HTTP="1", DATABRICK
 from aws_durable_execution_sdk_python_testing import DurableFunctionTestRunner
 import handler
 
+handler._REGISTRY._cache.clear()
 bad = 0
 def run(label, event, expect_in=None, expect_status="SUCCEEDED"):
     global bad

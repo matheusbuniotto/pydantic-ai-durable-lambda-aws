@@ -14,6 +14,7 @@ Conditions:
   WithSsm: !Not [!Equals [!Ref AnthropicSsmParam, ""]]
   WithOpenRouter: !Not [!Equals [!Ref OpenRouterSsmParam, ""]]
   WithDatabricks: !Not [!Equals [!Ref DatabricksSsmPrefix, ""]]
+  WithSsmDecrypt: !Or [!Condition WithDatabricks, !Condition WithSsm, !Condition WithOpenRouter]
 Resources:
   LogGroup:
     Type: AWS::Logs::LogGroup
@@ -87,7 +88,7 @@ Resources:
                   Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${DatabricksSsmPrefix}/*"
                 - !Ref "AWS::NoValue"
               - !If
-                - WithDatabricks
+                - WithSsmDecrypt
                 - Sid: DecryptSsmDefaultKeyViaSsmOnly
                   Effect: Allow
                   Action: kms:Decrypt

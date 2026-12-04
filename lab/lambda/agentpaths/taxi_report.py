@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from agentpaths.types import TestSqlPlanStep
+from agentpaths.types import SqlPlanStep
 
 
 def _num(x: Any) -> float:
@@ -21,7 +21,7 @@ def md_table(columns: list[str], rows: list[list[Any]]) -> str:
 def build_taxi_report(
     task: str,
     title: str,
-    plan: list[TestSqlPlanStep],
+    plan: list[SqlPlanStep],
     results: list[Any],
 ) -> tuple[str, dict[str, Any]]:
     """Relatório Markdown determinístico a partir dos resultados das consultas do plano (sem LLM)."""

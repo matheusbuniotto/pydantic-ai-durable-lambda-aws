@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import importlib.util
 import pathlib
 import re
-from typing import Any, Callable
+from typing import Any
 
 import yaml
 
+from agentpaths.registry.mount import mount_bundle
 from agentpaths.types import AgentBundle, AgentManifest, RuntimeConfig
 
 TMP_BUNDLE = pathlib.Path("/tmp/bundle")
@@ -27,7 +27,6 @@ def parse_manifest(root: pathlib.Path) -> AgentManifest:
         description=str(fm.get("description", "")),
         instructions_body=body,
         skills=[str(s) for s in fm.get("skills", [])],
-        tools=[str(t) for t in fm.get("tools", [])],
         memory_file=str(memory) if memory else None,
         limits=dict(fm.get("limits") or {}),
         raw=fm,
@@ -53,16 +52,9 @@ def _runtime_cfg(bundle: pathlib.Path) -> RuntimeConfig:
 
 
 def load_bundle(root: pathlib.Path) -> AgentBundle:
-    return AgentBundle(root=root, manifest=parse_manifest(root), runtime=_runtime_cfg(root))
-
-
-def load_tool_impl(bundle: pathlib.Path, name: str) -> Callable[..., Any]:
-    spec = importlib.util.spec_from_file_location(f"tool_{name}", bundle / "tools/python" / f"{name}.py")
-    if spec is None or spec.loader is None:
-        raise ImportError(f"tool {name!r} não encontrada em {bundle}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return getattr(mod, name)
+    bundle = AgentBundle(root=root, manifest=parse_manifest(root), runtime=_runtime_cfg(root))
+    bundle.mounts = mount_bundle(bundle)
+    return bundle
 
 
 def sync_agent_from_s3(bucket: str, root_prefix: str, agent: str) -> pathlib.Path:

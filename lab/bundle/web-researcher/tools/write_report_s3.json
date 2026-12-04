@@ -1,0 +1,14 @@
+{
+  "type": "custom",
+  "name": "write_report_s3",
+  "description": "Grava relatório Markdown no S3 (prefixo fixo por agente e execução).",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string" },
+      "content_md": { "type": "string" },
+      "data_json": { "type": "string" }
+    },
+    "required": ["name", "content_md"]
+  }
+}

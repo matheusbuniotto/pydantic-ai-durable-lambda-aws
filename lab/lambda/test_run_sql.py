@@ -4,7 +4,7 @@ import importlib.util, os, pathlib, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from fake_databricks import FakeDatabricks
 
-p = pathlib.Path(__file__).resolve().parent.parent / "bundle/databricks-analyst/tools/python/run_sql_readonly.py"
+p = pathlib.Path(__file__).resolve().parent / "agentpaths/toolsets_impl/sql_readonly.py"
 spec = importlib.util.spec_from_file_location("rsr", p); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 ok = fail = 0

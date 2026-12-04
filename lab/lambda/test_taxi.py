@@ -1,6 +1,6 @@
 """Testes locais do taxi-analyst: write_report_s3 com S3 MOCKADO (moto) e Databricks FALSO. Sem AWS, sem token.
 Uso: python lambda/test_taxi.py"""
-import hashlib, json, os, pathlib, re, sys
+import json, os, pathlib, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 HERE = pathlib.Path(__file__).resolve().parent
@@ -24,9 +24,12 @@ def load(path, name):
     s = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 
 B = HERE.parent / "bundle"
-check("run_sql_readonly do taxi-analyst é idêntico ao do databricks-analyst",
-      hashlib.sha256((B / "taxi-analyst/tools/python/run_sql_readonly.py").read_bytes()).digest() == hashlib.sha256((B / "databricks-analyst/tools/python/run_sql_readonly.py").read_bytes()).digest())
-w = load(B / "taxi-analyst/tools/python/write_report_s3.py", "w3")
+check("schemas de SQL existem nos bundles taxi e databricks",
+      (B / "taxi-analyst/tools/run_sql_readonly.json").is_file() and (B / "databricks-analyst/tools/run_sql_readonly.json").is_file())
+import importlib
+
+w = importlib.import_module("agentpaths.toolsets_impl.write_report_s3")
+rsr = importlib.import_module("agentpaths.toolsets_impl.sql_readonly")
 
 with mock_aws():
     s3 = boto3.client("s3"); s3.create_bucket(Bucket=BUCKET, CreateBucketConfiguration={"LocationConstraint": "us-east-2"})
@@ -65,13 +68,18 @@ with mock_aws():
     fake = FakeDatabricks(responder=respond); os.environ["DATABRICKS_HOST"] = fake.url
     from aws_durable_execution_sdk_python_testing import DurableFunctionTestRunner
     import handler
+
+    handler._REGISTRY._cache.clear()
     with DurableFunctionTestRunner(handler=handler.handler) as runner:
         res = runner.run(input={"agent": "taxi-analyst", "task": "Qual o padrão de demanda e tarifa por hora e distância?"}, execution_timeout=60)
     ops = [str(getattr(o, "name", "")).replace("taxi-analyst__", "") for o in res.operations]
     check("execução SUCCEEDED", str(res.status).endswith("SUCCEEDED"))
     check("passos: 3 SQLs + write_report_s3 (7 steps com os 4 pedidos do modelo)", sum("call_tool:run_sql_readonly" in o for o in ops) == 3 and sum("call_tool:write_report_s3" in o for o in ops) == 1)
     check("3 statements chegaram ao Databricks falso, todos embrulhados com LIMIT", len(fake.statements) == 3 and all("LIMIT" in b["statement"] for b in fake.statements))
-    out = json.loads(res.result); print("   saída:", out["output"], "| execução:", out["execution"])
+    out = json.loads(res.result) if isinstance(res.result, str) else res.result
+    print("   saída:", out.get("output_schema"), out["output"], "| execução:", out["execution"])
+    check("saída estruturada TaxiReport", out.get("output_schema") == "TaxiReport" and isinstance(out["output"], dict))
+    check("report_s3_key na saída estruturada", "report_s3_key" in out["output"])
     ex = out["execution"]
     key = f"outputs/taxi-analyst/{ex}/report.md"
     body = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read().decode()
@@ -82,7 +90,7 @@ with mock_aws():
     pathlib.Path(HERE.parent / "checks").mkdir(exist_ok=True)
     (HERE.parent / "checks/exemplo-report-fake.md").write_text(body)
     # guard: allowlist de schema do taxi (outro schema é recusado antes da rede)
-    t = load(B / "taxi-analyst/tools/python/run_sql_readonly.py", "rsr_t")
+    t = rsr
     os.environ["DATABRICKS_ALLOWED_SCHEMAS"] = "samples.nyctaxi"
     n = len(fake.statements)
     check("allowlist samples.nyctaxi recusa samples.bakehouse", t.run_sql_readonly("SELECT * FROM samples.bakehouse.sales_customers")["state"] == "REJECTED" and len(fake.statements) == n)
@@ -95,6 +103,6 @@ with mock_aws():
 # nome da execução a partir do ARN no formato REAL do Lambda durable (observado em list-durable-executions-by-function)
 class _S: durable_execution_arn = "arn:aws:lambda:us-east-2:182313261298:function:agentpaths-durable:2/durable-execution/taxi-001/0ad68e2c-0a74-3318-93d9-d027a4580ff5"
 class _C: state = _S()
-check("nome da execução extraído do ARN real", handler._execution_name(_C()) == "taxi-001")
-check("fallback seguro quando o ARN é inesperado", handler._execution_name(object()) == "local")
+check("nome da execução extraído do ARN real", handler.execution_name(_C()) == "taxi-001")
+check("fallback seguro quando o ARN é inesperado", handler.execution_name(object()) == "local")
 print(f"\n{ok} ok, {fail} falhas"); sys.exit(1 if fail else 0)
