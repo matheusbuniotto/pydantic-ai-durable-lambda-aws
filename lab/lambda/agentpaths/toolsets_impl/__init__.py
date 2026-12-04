@@ -1,0 +1,1 @@
+"""Implementações de tools empacotadas na Lambda (não vêm do S3)."""

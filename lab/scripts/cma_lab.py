@@ -64,9 +64,19 @@ class Api:
 
 
 def load_tool(name):
+    import sys
+
+    sys.path.insert(0, str(LAB / "lambda"))
+    if name == "get_time":
+        from agentpaths.toolsets_impl.get_time import get_time
+
+        return get_time
     import importlib.util
+
     p = LAB / "bundle/demo-analyst/tools/python" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, p); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    spec = importlib.util.spec_from_file_location(name, p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
     return getattr(m, name)
 
 

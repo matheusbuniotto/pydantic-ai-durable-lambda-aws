@@ -1,0 +1,15 @@
+{
+  "type": "custom",
+  "name": "http_get",
+  "description": "Faz GET HTTP(S) em uma URL cujo host está na allowlist do agente (configurada no frontmatter).",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "URL completa http ou https."
+      }
+    },
+    "required": ["url"]
+  }
+}

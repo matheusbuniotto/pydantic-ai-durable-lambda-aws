@@ -1,0 +1,7 @@
+region: us-east-2
+model_map:
+  test: test
+  haiku-direct: anthropic:claude-haiku-5-5
+durable:
+  execution_timeout_s: 600
+  retention_days: 1

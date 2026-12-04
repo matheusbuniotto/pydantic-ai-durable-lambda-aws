@@ -21,5 +21,7 @@ Nada aqui foi aplicado na AWS. Tudo que muda a conta está listado, com custo e 
 | `lambda/test_run_sql.py`, `lambda/fake_databricks.py` | Testes do guard e da chamada HTTP contra um Databricks falso (sem rede externa). |
 | `bin/databricks` | Databricks CLI 1.30.0 (login do box expirado; só leitura se o Matheus refizer o login). |
 | `bundle/taxi-analyst/` | Terceiro agente: especialista em corridas de táxi NYC, tools `run_sql_readonly` + `write_report_s3` (relatório em `outputs/` no S3). LAB-PLAN.md §11. |
+| `bundle/web-researcher/` | Exemplo sem Databricks: `http.get` + `s3.write_report` (toolsets no frontmatter; implementação no registry `lambda/agentpaths/`). |
+| `lambda/agentpaths/registry/` | Registry de toolsets/capabilities empacotados na Lambda (`databricks.sql_readonly`, `s3.write_report`, `time.now`, `http.get`). Ver `lambda/agentpaths/README.md`. |
 | `lambda/test_taxi.py`, `lambda/test_taxi_real.py` | Testes do taxi-analyst (moto + Databricks falso; o `_real` usa o Databricks real, manual). |
 | `checks/` | Saídas de leitura (`nyctaxi-schema.json`) e relatórios de exemplo. |

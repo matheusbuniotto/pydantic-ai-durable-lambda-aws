@@ -25,8 +25,8 @@ def main():
     rt = yaml.safe_load((bundle / "runtimes/cma-bedrock.yaml").read_text())
 
     (out / "agents/tools").mkdir(parents=True, exist_ok=True)
-    for t in fm.get("tools", []):
-        shutil.copy(bundle / "tools" / f"{t}.json", out / "agents/tools" / f"{t}.json")
+    for j in sorted((bundle / "tools").glob("*.json")):
+        shutil.copy(j, out / "agents/tools" / j.name)
 
     agent = {
         "name": fm["name"],
