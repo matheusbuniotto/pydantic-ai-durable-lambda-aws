@@ -83,6 +83,8 @@ Variáveis SSM (`anthropic_ssm_param`, etc.) são **só nomes de parâmetro** na
 
 Execute `build_all.sh` antes de `terraform plan` no root `agent-runner` (zip paths e `source_code_hash`).
 
+**Databricks (não commitar):** copie `infra/dev/agent-runner/dev.auto.tfvars.example` → `dev.auto.tfvars` (gitignored) com host e `warehouse_id` reais, ou use `TF_VAR_databricks_host` e `TF_VAR_databricks_warehouse_id`.
+
 ### Comandos de validação (sem AWS)
 
 ```bash

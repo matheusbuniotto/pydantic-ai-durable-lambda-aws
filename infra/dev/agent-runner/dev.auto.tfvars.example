@@ -1,0 +1,9 @@
+# Copie para dev.auto.tfvars (gitignored) ou exporte TF_VAR_* antes do plan/apply.
+# Não commitar host/warehouse reais.
+
+model_key               = "test"
+agents_prefix           = "agents"
+databricks_host         = "https://dbc-XXXX.cloud.databricks.com"
+databricks_warehouse_id = "<warehouse-id>"
+databricks_ssm_prefix   = "/agent-paths/databricks"
+databricks_auth_mode    = "pat"

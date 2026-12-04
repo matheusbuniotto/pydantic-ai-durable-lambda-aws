@@ -12,6 +12,10 @@ viewer/out/
 *.zip
 .env
 .env.*
+# Terraform valores locais (ex. Databricks host / warehouse id)
+infra/dev/**/dev.auto.tfvars
+**/*.auto.tfvars
+!**/*.auto.tfvars.example
 *.egg-info/
 .pytest_cache/
 .mypy_cache/

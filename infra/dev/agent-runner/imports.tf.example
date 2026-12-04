@@ -33,5 +33,5 @@
 #
 # Depois do import, `terraform plan` pode mostrar:
 # - aws_lambda_layer_version (create) + atualização da função para anexar a layer
-# - `dev.auto.tfvars` alinha env com live (AGENTS_PREFIX, DATABRICKS_*, sem BUNDLE_PREFIX)
+# - Copie `dev.auto.tfvars.example` → `dev.auto.tfvars` (gitignored) para DATABRICKS_HOST/WAREHOUSE_ID
 # - create da layer + update para anexar — revise antes de apply

@@ -32,13 +32,15 @@ variable "agents_prefix" {
 }
 
 variable "databricks_host" {
-  type    = string
-  default = "https://dbc-562d9321-2592.cloud.databricks.com"
+  type        = string
+  description = "URL do workspace Databricks (não commitar; use dev.auto.tfvars gitignored ou TF_VAR_databricks_host)."
+  sensitive   = true
 }
 
 variable "databricks_warehouse_id" {
-  type    = string
-  default = "95a46431cf830347"
+  type        = string
+  description = "SQL warehouse ID (não commitar; use dev.auto.tfvars ou TF_VAR_databricks_warehouse_id)."
+  sensitive   = true
 }
 
 variable "databricks_ssm_prefix" {
