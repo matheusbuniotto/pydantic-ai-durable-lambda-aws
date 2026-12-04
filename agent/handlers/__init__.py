@@ -1,0 +1,1 @@
+"""Entrypoints (Lambda durable, futuro HTTP)."""

@@ -1,11 +1,15 @@
 build/
+infra/build/
 bin/
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
-lab/.venv/
 viewer/out/
 *.zip
 .env
 .env.*
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+**/.mypy_cache/
