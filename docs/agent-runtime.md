@@ -1,4 +1,4 @@
-# agentpaths — runner genérico (Lambda durable)
+# agent — runtime genérico (Lambda durable)
 
 Pacote empacotado no zip da Lambda: carrega bundles **ant** do disco/`BUNDLE_ROOT` ou S3, monta tools/capabilities a partir de um **registry** (código confiável) e executa via Pydantic AI Harness.
 
@@ -30,8 +30,8 @@ Toolset desconhecido ou `with:` inválido → `BundleMountError` no `load_bundle
 
 ## Adicionar um toolset novo
 
-1. Implemente a tool em `agentpaths/toolsets_impl/`.
-2. Crie `config_model` (Pydantic) + entrada em `registry/toolsets.py` (`TOOLSET_REGISTRY`).
+1. Implemente a tool em `agent/toolsets/`.
+2. Crie `config_model` (Pydantic) + entrada em `agent/registry/toolsets.py` (`TOOLSET_REGISTRY`).
 3. Adicione `tools/<nome>.json` no bundle de exemplo.
 4. **CloudFormation** (`lab/cfn/lab2-durable-base.yaml`): IAM da role da Lambda (ex. `ssm:GetParameter` para prefixos novos, `s3:PutObject` se aplicável).
 5. **SSM / env** na função: documente em `SecretRequirement` da factory; carregamento continua lazy na primeira chamada da tool.
