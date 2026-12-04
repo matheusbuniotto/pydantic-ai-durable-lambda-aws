@@ -1,0 +1,50 @@
+# The CMA tool runner, as an AgentCore Runtime container that can mount a session's S3 folders
+# and copy its S3 files. AgentCore runs Linux ARM64 only, and gives a container the FUSE device a
+# mount needs only on platform version V2.
+#
+# Copy-only on purpose: there is no RUN, so building it for arm64 on an x86 host needs no
+# emulation. The binary next to this file is already compiled for aarch64. Before you build, run
+# stage-mountpoint.py, from image/, on the build directory: it downloads Mountpoint for Amazon S3
+# and libfuse2, checks each against a pinned SHA-256, and writes them to mountpoint/.
+#
+# Debian because the binary is linked against Debian bookworm's glibc, and bookworm-slim because
+# the tools a model runs need bash and coreutils.
+#
+# The base image is pinned to a dated tag and its digest, so Debian's later fixes reach the image
+# only when you change both. `docker buildx imagetools inspect
+# public.ecr.aws/docker/library/debian:<tag>` prints a newer tag's digest on its Digest: line.
+FROM --platform=linux/arm64 public.ecr.aws/docker/library/debian:bookworm-20261104-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc
+
+# The tool runner's connection back to CMA is TLS, and so is mount-s3's to S3, and the slim image
+# has no CA bundle of its own. It takes Amazon Linux 2023's, from that distribution's latest image
+# when you build, so a root that Amazon Linux stops trusting leaves this image at its next build.
+# COPY --from only copies the file, so the build still runs nothing.
+COPY --from=public.ecr.aws/amazonlinux/amazonlinux:2023 /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
+# Root's, not the tools' user's: the tool runner starts as root (below).
+COPY --chmod=755 cma-tool-runner /opt/cma/bin/cma-tool-runner
+COPY LICENSE NOTICE THIRD-PARTY-NOTICES /opt/cma/
+# Mountpoint for Amazon S3, which mounts a session's S3 folders, and the FUSE library it is linked
+# against. libfuse.so.2 goes where the loader looks without an ld.so cache, since nothing here runs
+# ldconfig. No fusermount: the tool runner mounts directly, as root, and mount-s3 serves each mount
+# as uid 65533.
+COPY --chmod=755 mountpoint/mount-s3 /usr/local/bin/mount-s3
+COPY --chmod=644 mountpoint/libfuse.so.2 /usr/lib/aarch64-linux-gnu/libfuse.so.2
+COPY mountpoint/licenses/ /usr/share/doc/cma-mountpoint/
+# The working directory of a session that names none. A runtime that mounts session storage at
+# /mnt/workspace replaces this empty one.
+COPY --chown=65534:65534 workspace/ /mnt/workspace/
+COPY --chown=65534:65534 workspace/ /workspace/
+
+# AgentCore reaches the container on 0.0.0.0:8080.
+ENV CMA_TOOL_RUNNER_BIND=0.0.0.0:8080
+ENV HOME=/workspace
+# Root, so the session's S3 folders can be mounted. At startup the tool runner sets no_new_privs,
+# forks a mount process that stays root, and drops itself to 65534 for good. The mount process
+# exits once the folders are mounted, so no root process is left, and the base image's setuid
+# programs (su, mount, passwd, ...) cannot give a tool root back. A tool runner built before
+# --tool-user refuses the argument and does not start, rather than run tools as root.
+USER 0:0
+WORKDIR /workspace
+EXPOSE 8080
+# The AgentCore mode: only InvokeAgentRuntime reaches this container's port.
+ENTRYPOINT ["/opt/cma/bin/cma-tool-runner", "agentcore", "--tool-user=65534:65534"]

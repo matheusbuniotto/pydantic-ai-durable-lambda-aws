@@ -1,0 +1,19 @@
+# Mapa do agente neutro para Lambda durable + Pydantic AI (Caminho 2)
+region: us-east-2
+model_map:
+  test: test                                       # sem tokens: o handler usa FunctionModel determinístico que chama run_sql_readonly com o SQL do evento
+  haiku-direct: anthropic:claude-haiku-5-5         # opcional, API da Anthropic (key em SSM); gasto fora da AWS
+  haiku: bedrock:us.anthropic.claude-haiku-5-5     # opcional; BLOQUEADO hoje (cota Bedrock = 0)
+# Defaults não secretos aplicados pelo handler com os.environ.setdefault (a Lambda pode sobrescrever).
+# HOST, WAREHOUSE_ID e SSM_PREFIX vêm do ambiente da função (não ficam no S3).
+tool_env_defaults:
+  DATABRICKS_AUTH_MODE: pat                        # Free Edition não tem service principal; m2m quando houver
+  DATABRICKS_ALLOWED_SCHEMAS: samples.bakehouse
+  DATABRICKS_DENIED_COLUMNS: cardNumber
+  DATABRICKS_MAX_LIMIT: "200"
+  DATABRICKS_WAIT_TIMEOUT_S: "30"
+test_mode:
+  default_sql: "SELECT current_date() AS hoje"     # usado se o evento não trouxer "sql"
+durable:
+  execution_timeout_s: 900
+  retention_days: 1

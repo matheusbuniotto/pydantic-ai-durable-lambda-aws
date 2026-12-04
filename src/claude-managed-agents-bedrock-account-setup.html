@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Set up permissions and prerequisites for Claude Managed Agents - Amazon Bedrock</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="claude-managed-agents-bedrock-account-setup" /><meta name="default_state" content="claude-managed-agents-bedrock-account-setup" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.md" title="Markdown version" /><meta name="description" content="Claude Managed Agents runs the agent loop and calls the model in the service. The tools a session uses, such as bash and the file tools, run in a tool runner in your own account. This topic shows how to create the resources your account needs." /><meta name="deployment_region" content="IAD" /><meta name="product" content="Amazon Bedrock" /><meta name="guide" content="User Guide" /><meta name="abstract" content="User Guide for the Amazon Bedrock service." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" hreflang="x-default" /><meta name="feedback-folder" content="2d8c2a09-1dac-41bf-9893-c0333d272b2c" /><meta name="feedback-item" content="Bedrock" /><meta name="this_doc_product" content="Amazon Bedrock" /><meta name="this_doc_guide" content="User Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'bedrock'}"></script><meta id="panorama-serviceSubSection" value="User Guide" /><meta id="panorama-serviceConsolePage" value="Set up permissions and prerequisites for Claude Managed Agents" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="claude-managed-agents-bedrock-account-setup.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Set up permissions and prerequisites for Claude Managed Agents - Amazon Bedrock</title><meta name="pdf" content="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#claude-managed-agents-bedrock-account-setup" /><meta name="rss" content="bedrock-ug.rss" /><meta name="forums" content="https://repost.aws/tags/TAQeKlaPaNRQ2tWB6P7KrMag" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html" /><meta name="keywords" content="Amazon Bedrock,bedrock,Claude Managed Agents,CMA,Anthropic,preview" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "Amazon Bedrock",
+        "item" : "https://docs.aws.amazon.com/bedrock/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "User Guide",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "Claude Managed Agents for Amazon Bedrock (preview)",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Set up permissions and prerequisites for Claude Managed Agents",
+        "item" : "https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/bedrock/latest/userguide/bedrock-ug.pdf#claude-managed-agents-bedrock-account-setup" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/bedrock/index.html">Amazon Bedrock</a><a href="what-is-bedrock.html">User Guide</a></div><div id="page-toc-src"><a href="#claude-managed-agents-bedrock-account-setup-prerequisites">Prerequisites</a><a href="#claude-managed-agents-bedrock-account-setup-configure-aws-credentials-and-region">Configure AWS credentials and Region</a><a href="#claude-managed-agents-bedrock-account-setup-understand-the-iam-roles">Understand the IAM roles</a><a href="#claude-managed-agents-bedrock-account-setup-set-it-up-in-the-console">Set it up in the console</a><a href="#claude-managed-agents-bedrock-account-setup-set-it-up-with-cloudformation">Set it up with CloudFormation</a><a href="#claude-managed-agents-bedrock-account-setup-select-a-model">Select a model</a><a href="#claude-managed-agents-bedrock-account-setup-check-your-setup">Check your setup</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="claude-managed-agents-bedrock-account-setup">Set up permissions and prerequisites for Claude Managed Agents</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>Claude Managed Agents runs the agent loop and calls the model in the service. The tools a session uses, such as <code class="code">bash</code> and the file tools, run in a tool runner in your own account. This topic shows how to create the resources your account needs.</p><div class="table-container"><div class="table-contents"><table id="d0e1"><thead><tr><th><p>What</p></th><th><p>Name</p></th><th><p>What it is for</p></th></tr></thead><tr><td tabindex="-1"><p>Session role</p></td><td tabindex="-1"><p><code class="code">ClaudeManagedAgentsSessionRole</code></p></td><td tabindex="-1"><p>The service assumes it to call the model and to start and stop your tool runner. Give it to your agents as their <code class="code">execution_identity</code> role; their sessions run as it.</p></td></tr><tr><td tabindex="-1"><p>Tool runner role</p></td><td tabindex="-1"><p><code class="code">CmaToolRunnerRuntimeRole</code></p></td><td tabindex="-1"><p>The role the tool runner's container runs as in AgentCore.</p></td></tr><tr><td tabindex="-1"><p>ECR repository</p></td><td tabindex="-1"><p><code class="code">cma-tool-runner</code></p></td><td tabindex="-1"><p>Holds the tool runner image.</p></td></tr><tr><td tabindex="-1"><p>AgentCore Runtime</p></td><td tabindex="-1"><p><code class="code">cma_tool_runner</code></p></td><td tabindex="-1"><p>Runs one tool runner container per session.</p></td></tr><tr><td tabindex="-1"><p>Caller policy</p></td><td tabindex="-1"><p><code class="code">ClaudeManagedAgentsCaller</code></p></td><td tabindex="-1"><p>Lets your applications call the API and pass the session role.</p></td></tr></table></div></div><p>You can create these <a href="#claude-managed-agents-bedrock-account-setup-set-it-up-in-the-console">in the console</a> or <a href="#claude-managed-agents-bedrock-account-setup-set-it-up-with-cloudformation">with AWS CloudFormation</a>. The CloudFormation template creates the same resources. If you only want to run tools on your own machines, you need the session role, the caller policy, and a tool runner role that may only connect, <code class="code">CmaSelfHostedToolRunnerRole</code> (the template's <code class="code">CreateSelfHostedRole</code> parameter creates it). The caller policy denies <code class="code">bedrock:CreateAnthropicSessionConnection</code>, so a caller role can't connect a tool runner. You can skip the repository and the runtime. See <a href="./claude-managed-agents-bedrock-self-hosted.html">Run the tool runner in a self-hosted environment</a>.</p><h2 id="claude-managed-agents-bedrock-account-setup-prerequisites">Prerequisites</h2>
+<div class="itemizedlist">
+ 
+ 
+ 
+ 
+ 
+<ul class="itemizedlist"><li class="listitem"><p>The values in the following table. The examples in this guide use US West (Oregon). In another Region, put that Region's code in the API base URL and in every ARN, and set your agent's model to a model ID that Amazon Bedrock offers there, such as <code class="code">eu.anthropic.claude-sonnet-5-5</code> in the EU Regions or <code class="code">global.anthropic.claude-sonnet-5-5</code> in any supported Region. Which cross-Region inference profiles a model has depends on the model and the Region. See <a href="./inference-profiles-support.html">Supported Regions and models for inference profiles</a>. See <a href="./claude-managed-agents-bedrock.html#claude-managed-agents-bedrock-endpoints">Supported Regions and endpoints</a>.</p></li><li class="listitem"><p>The tool runner bundle, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/samples/claude-managed-agents-tool-runner.zip"><code class="code">claude-managed-agents-tool-runner.zip</code></a>. It contains <code class="code">bin/</code>, with a tool runner build for each platform, <code class="code">image/</code>, with the <code class="code">Dockerfile</code> for the AgentCore image, and <code class="code">cma-account.yaml</code>, the CloudFormation template. Run the build commands below from the bundle's folder.</p></li><li class="listitem"><p>AWS CLI version 2, including <code class="code">aws configure export-credentials</code>; <code class="code">curl</code> with <code class="code">--aws-sigv4</code> support; and <code class="code">jq</code>.</p></li><li class="listitem"><p>Docker with <code class="code">buildx</code>, to build the tool runner image. Python 3.10 or later with boto3, to run the <a href="./claude-managed-agents-bedrock-examples.html">examples</a>.</p></li><li class="listitem"><p>Access to the Claude models you plan to use in Amazon Bedrock, in your Region.</p></li></ul></div>
+<div class="table-container"><div class="table-contents"><table id="d0e2"><thead><tr><th><p>Value</p></th><th><p>US West (Oregon)</p></th></tr></thead><tr><td tabindex="-1"><p>Service principal</p></td><td tabindex="-1"><p><code class="code">bedrock.amazonaws.com</code></p></td></tr><tr><td tabindex="-1"><p>API base URL</p></td><td tabindex="-1"><p><code class="code">https://bedrock.us-west-2.amazonaws.com/anthropic/v1</code></p></td></tr></table></div></div>
+<p>Work in one Region. The runtime, the repository, and your API calls must all be in it.</p>
+<h2 id="claude-managed-agents-bedrock-account-setup-configure-aws-credentials-and-region">Configure AWS credentials and Region</h2>
+<p>Configure an AWS profile using your organization's authentication method. For IAM Identity Center, see <a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html">Configure the AWS CLI with IAM Identity Center</a>. Select the profile that you use to create resources:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">export AWS_PROFILE=my-deployment-profile
+export AWS_REGION=us-west-2
+aws sts get-caller-identity</code></pre>
+<p>Check that the returned account is the account where you intend to create resources. An existing <code class="code">AWS_REGION</code> or <code class="code">AWS_DEFAULT_REGION</code> environment variable can override a profile's default Region.</p>
+<h2 id="claude-managed-agents-bedrock-account-setup-understand-the-iam-roles">Understand the IAM roles</h2>
+<div class="table-container"><div class="table-contents"><table id="d0e3"><thead><tr><th><p>Identity or role</p></th><th><p>Purpose</p></th></tr></thead><tr><td tabindex="-1"><p>Deployment identity</p></td><td tabindex="-1"><p>Creates the roles, repository, runtime, and policy in this topic. It can be a different identity from the caller.</p></td></tr><tr><td tabindex="-1"><p>Caller</p></td><td tabindex="-1"><p>Signs your application's API requests. It needs the <code class="code">ClaudeManagedAgentsCaller</code> policy, and must be an IAM role session.</p></td></tr><tr><td tabindex="-1"><p>Session role</p></td><td tabindex="-1"><p>The service assumes it to call the model, to call AgentCore Gateways, and to start and stop the session's container on your AgentCore Runtime.</p></td></tr><tr><td tabindex="-1"><p>Tool runner role</p></td><td tabindex="-1"><p>On AgentCore, the role the tool runner's container runs as. Self-hosted, a role that may only connect, which the tool runner signs its connection with.</p></td></tr></table></div></div>
+<h2 id="claude-managed-agents-bedrock-account-setup-set-it-up-in-the-console">Set it up in the console</h2>
+<h3 id="claude-managed-agents-bedrock-account-setup-step-1-create-the-session-role">Step 1: Create the session role</h3>
+<div class="orderedlist">
+ 
+ 
+
+ 
+
+ 
+<ol><li><p>Open the IAM console, choose <b>Roles</b>, then <b>Create role</b>.</p></li><li><p>Choose <b>Custom trust policy</b> and paste the following policy, with your account ID in place of <code class="code">111122223333</code>.</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [
+    <span>{</span>
+      "Sid": "CmaForThisAccountsSessions",
+      "Effect": "Allow",
+      "Principal": <span>{</span> "Service": "bedrock.amazonaws.com" },
+      "Action": "sts:AssumeRole",
+      "Condition": <span>{</span>
+        "StringEquals": <span>{</span> "aws:SourceAccount": "111122223333" },
+        "ArnLike": <span>{</span> "aws:SourceArn": "arn:aws:bedrock:us-west-2:111122223333:project/*/anthropic-session/*" }
+      }
+    }
+  ]
+}</code></pre>
+<p>The service uses the role to start tool runners, call the model, and call your gateways. When a session with S3 folders or files is created, it also uses the role to read the runtime's platform version. The conditions let it assume the role only for a session in your own account.</p>
+</li><li><p>Skip <b>Add permissions</b>. Name the role <code class="code">ClaudeManagedAgentsSessionRole</code>. Under <b>Add tags</b>, add the key <code class="code">ManagedAgentsExecutionRole</code> with the value <code class="code">enabled</code>, then create the role.</p>
+<p>Every session role must carry this tag. The service assumes only roles that have it, so it cannot use any of your other roles that trust <code class="code">bedrock.amazonaws.com</code>.</p>
+</li><li><p>Open the role, choose <b>Add permissions</b>, then <b>Create inline policy</b>, and paste the following in the JSON editor. Name it <code class="code">cma-session</code>.</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [
+    <span>{</span>
+      "Sid": "CallTheModel",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:us-west-2:111122223333:inference-profile/*.anthropic.*",
+        "arn:aws:bedrock:*::foundation-model/anthropic.*",
+        "arn:aws:bedrock:us-west-2:111122223333:project/*"
+      ]
+    },
+    <span>{</span>
+      "Sid": "RunTheToolRunner",
+      "Effect": "Allow",
+      "Action": ["bedrock-agentcore:InvokeAgentRuntime", "bedrock-agentcore:StopRuntimeSession"],
+      "Resource": [
+        "arn:aws:bedrock-agentcore:us-west-2:111122223333:runtime/cma_tool_runner-*",
+        "arn:aws:bedrock-agentcore:us-west-2:111122223333:runtime/cma_tool_runner-*/runtime-endpoint/*"
+      ]
+    }
+  ]
+}</code></pre>
+</li></ol></div>
+<p>The service calls the model through the cross-Region inference profile that the agent's model ID names, so a call can be served in any Region that profile covers. For example, a <code class="code">us.</code> model ID stays in US Regions, an <code class="code">eu.</code> model ID stays in EU Regions, and a <code class="code">global.</code> model ID can be served in any commercial Region. Other geographic prefixes, such as <code class="code">jp.</code>, <code class="code">au.</code>, and <code class="code">in.</code>, work the same way. That is why the foundation model statement names every Region. If your agents call an AgentCore Gateway, add a statement allowing <code class="code">bedrock-agentcore:InvokeGateway</code> on that gateway's ARN.</p>
+<p>Amazon Bedrock also checks each model call against the session's Amazon Bedrock project, so the role must allow the model actions on that project's ARN. <code class="code">project/*</code> allows sessions in every project of the account and Region. To allow only some projects, list each project's ARN, such as <code class="code">arn:aws:bedrock:us-west-2:111122223333:project/proj_01AbC...</code>, and keep <code class="code">project/default</code> in the list. Every turn of a session whose role doesn't allow its project fails. See <a href="./claude-managed-agents-bedrock-security.html#claude-managed-agents-bedrock-security-projects">Projects</a>.</p>
+<p>If your sessions mount S3 folders or copy S3 files, add a statement allowing <code class="code">bedrock-agentcore:GetAgentRuntime</code> on <code class="code">arn:aws:bedrock-agentcore:us-west-2:111122223333:runtime/cma_tool_runner-*</code>. When such a session is created, the service reads the runtime's platform version and refuses the session if the runtime is on V1, because V1 containers cannot mount them. Without this statement, a session on a V1 runtime is created, but every start of its container fails. The service's read also appears in your CloudTrail as an <code class="code">AccessDenied</code> <code class="code">GetAgentRuntime</code> call by the session role. It appears at most about once per runtime and role every five minutes while such sessions are created.</p>
+ 
+<h3 id="claude-managed-agents-bedrock-account-setup-step-2-create-the-tool-runner-role">Step 2: Create the tool runner role</h3>
+<div class="orderedlist">
+ 
+
+ 
+ 
+<ol><li><p>In <b>Roles</b>, choose <b>Create role</b>, then <b>Custom trust policy</b>, and paste the following.</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [
+    <span>{</span>
+      "Effect": "Allow",
+      "Principal": <span>{</span> "Service": "bedrock-agentcore.amazonaws.com" },
+      "Action": "sts:AssumeRole",
+      "Condition": <span>{</span>
+        "StringEquals": <span>{</span> "aws:SourceAccount": "111122223333" },
+        "ArnLike": <span>{</span> "aws:SourceArn": "arn:aws:bedrock-agentcore:us-west-2:111122223333:*" }
+      }
+    }
+  ]
+}</code></pre>
+</li><li><p>Skip <b>Add permissions</b>, name the role <code class="code">CmaToolRunnerRuntimeRole</code>, and create it.</p></li><li><p>Add an inline policy named <code class="code">runtime</code>:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [
+    <span>{</span>
+      "Effect": "Allow",
+      "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
+      "Resource": "arn:aws:ecr:us-west-2:111122223333:repository/cma-tool-runner"
+    },
+    <span>{</span> "Effect": "Allow", "Action": "ecr:GetAuthorizationToken", "Resource": "*" },
+    <span>{</span>
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup", "logs:CreateLogStream",
+        "logs:PutLogEvents", "logs:DescribeLogStreams"
+      ],
+      "Resource": "arn:aws:logs:us-west-2:111122223333:log-group:/aws/bedrock-agentcore/runtimes/*"
+    },
+    <span>{</span> "Effect": "Allow", "Action": "logs:DescribeLogGroups", "Resource": "*" },
+    <span>{</span>
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:GetWorkloadAccessToken",
+        "bedrock-agentcore:GetWorkloadAccessTokenForJWT"
+      ],
+      "Resource": "arn:aws:bedrock-agentcore:us-west-2:111122223333:workload-identity-directory/default*"
+    },
+    <span>{</span>
+      "Effect": "Allow",
+      "Action": "bedrock:CreateAnthropicSessionConnection",
+      "Resource": "arn:aws:bedrock:us-west-2:111122223333:project/*/anthropic-session/*"
+    }
+  ]
+}</code></pre>
+</li></ol></div>
+<p>The last statement lets the tool runner connect to the service to run a session's tools. For sessions that mount S3 folders or copy S3 files, also add the S3 policy in <a href="./claude-managed-agents-bedrock-s3-folders-and-files.html">Use S3 folders and files</a>.</p>
+<div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">Important</div></div><div class="awsdocs-note-text"><p>Any command the model runs in the container can use this role's permissions. Give the role only what your agents' commands need.</p></div></div>
+ 
+<h3 id="claude-managed-agents-bedrock-account-setup-step-3-create-the-repository-and-push-the-image">Step 3: Create the repository and push the image</h3>
+<div class="orderedlist">
+ 
+ 
+
+ 
+<ol><li><p>Open the Amazon ECR console, choose <b>Create repository</b>, keep it private, and name it <code class="code">cma-tool-runner</code>.</p></li><li><p>Build the image from the bundle. AgentCore runs Linux ARM64 containers only, and the <code class="code">Dockerfile</code> only copies files, so this works on an x86 machine without emulation.</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">mkdir build &amp;&amp; cd build
+cp ../image/Dockerfile ../LICENSE ../NOTICE ../THIRD-PARTY-NOTICES .
+cp ../bin/cma-tool-runner-linux-arm64 cma-tool-runner
+chmod 755 cma-tool-runner
+mkdir workspace
+docker buildx build --pull --platform linux/arm64 --load -t cma-tool-runner .</code></pre>
+<p>The image's CA bundle comes from the latest Amazon Linux 2023 image. <code class="code">--pull</code> makes Docker fetch that image instead of using an older copy that it cached. Rebuild and push a new tag from time to time to pick up Amazon Linux's CA updates.</p>
+</li><li><p>Push it. The repository's <b>View push commands</b> shows the same login command.</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">REPO=111122223333.dkr.ecr.us-west-2.amazonaws.com/cma-tool-runner
+aws ecr get-login-password --region us-west-2 \
+  | docker login --username AWS --password-stdin "$<span>{</span>REPO%%/*}"
+docker tag cma-tool-runner "$REPO:v1"
+docker push "$REPO:v1"</code></pre>
+</li></ol></div>
+<p>Use a new tag for each new bundle, so the runtime update in Step 4 picks up the new image.</p>
+<div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">Important</div></div><div class="awsdocs-note-text"><p>Any command that the model runs in this runtime can get <code class="code">CmaToolRunnerRuntimeRole</code>'s credentials, and in public network mode it can connect to any host. Before your agents read content you don't control, read <a href="./claude-managed-agents-bedrock-security.html#claude-managed-agents-bedrock-security-protect-the-tool-runner">Protect the tool runner</a>.</p></div></div>
+<p>If you build your own image instead, its entrypoint must start the tool runner as <code class="code">cma-tool-runner agentcore</code>. A tool runner started with no mode prints its usage and exits, and the session never gets its tools.</p>
+<p>For sessions that mount S3 folders or copy S3 files, build the image from <code class="code">image/Dockerfile.s3-mounts</code> instead. See <a href="./claude-managed-agents-bedrock-s3-folders-and-files.html">Use S3 folders and files</a>.</p>
+<div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p>For faster <code class="code">grep</code> on large directories, add ripgrep (<code class="code">rg</code>) to your image. The tool runner uses it when it is on <code class="code">PATH</code>. Set <code class="code">CMA_TOOL_RUNNER_RIPGREP</code> to a path to use another binary, or to <code class="code">none</code> to keep the built-in search.</p></div></div>
+ 
+<h3 id="claude-managed-agents-bedrock-account-setup-step-4-create-the-agentcore-runtime">Step 4: Create the AgentCore Runtime</h3>
+<div class="orderedlist">
+ 
+ 
+
+ 
+<ol><li><p>Open the Amazon Bedrock AgentCore console, choose <b>Runtime</b>, and create an agent runtime.</p></li><li><p>Use the following settings.</p>
+<div class="table-container"><div class="table-contents"><table id="d0e4"><thead><tr><th><p>Setting</p></th><th><p>Value</p></th></tr></thead><tr><td tabindex="-1"><p>Name</p></td><td tabindex="-1"><p><code class="code">cma_tool_runner</code></p></td></tr><tr><td tabindex="-1"><p>Image</p></td><td tabindex="-1"><p>The URI you pushed in Step 3, such as <code class="code">111122223333.dkr.ecr.us-west-2.amazonaws.com/cma-tool-runner:v1</code></p></td></tr><tr><td tabindex="-1"><p>Execution role</p></td><td tabindex="-1"><p><code class="code">CmaToolRunnerRuntimeRole</code></p></td></tr><tr><td tabindex="-1"><p>Network mode</p></td><td tabindex="-1"><p>Public. The tool runner connects out to the service's public endpoint.</p></td></tr><tr><td tabindex="-1"><p>Protocol</p></td><td tabindex="-1"><p>HTTP</p></td></tr><tr><td tabindex="-1"><p>Idle session timeout</p></td><td tabindex="-1"><p>900 seconds</p></td></tr></table></div></div>
+</li><li><p>Wait for the runtime to be <b>Ready</b>, and copy its ARN. A session names this ARN as its <code class="code">environment_id</code>.</p></li></ol></div>
+<p>For sessions that mount S3 folders or copy S3 files, create the runtime on platform version V2. V1 is AgentCore's default, and its containers cannot mount them.</p>
+<p>The session role's permissions in Step 1 name the runtime <code class="code">cma_tool_runner</code> (its ID is <code class="code">cma_tool_runner-</code> followed by a suffix). If you pick another name, change that policy to match.</p>
+<p>The first AgentCore Runtime in an account creates the service-linked role <code class="code">AWSServiceRoleForBedrockAgentCoreRuntimeIdentity</code>. If the identity you create runtimes with has narrow permissions, it needs <code class="code">iam:CreateServiceLinkedRole</code> for <code class="code">runtime-identity.bedrock-agentcore.amazonaws.com</code>. You can also create the role once yourself:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws iam create-service-linked-role --aws-service-name runtime-identity.bedrock-agentcore.amazonaws.com</code></pre>
+<p>The same applies when you deploy the CloudFormation template.</p>
+ 
+<h3 id="claude-managed-agents-bedrock-account-setup-step-5-give-your-applications-permission-to-call-the-api">Step 5: Give your applications permission to call the API</h3>
+<p>Create a customer managed policy named <code class="code">ClaudeManagedAgentsCaller</code>, and attach it to the IAM roles your applications run as:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [
+    <span>{</span>
+      "Sid": "ClaudeManagedAgents",
+      "Effect": "Allow",
+      "Action": "bedrock:*Anthropic*",
+      "Resource": "arn:aws:bedrock:us-west-2:111122223333:project/*"
+    },
+    <span>{</span>
+      "Sid": "NotAToolRunner",
+      "Effect": "Deny",
+      "Action": "bedrock:CreateAnthropicSessionConnection",
+      "Resource": "*"
+    },
+    <span>{</span>
+      "Sid": "GiveAgentsModelsAndGateways",
+      "Effect": "Allow",
+      "Action": ["bedrock:CreateAnthropicAgent", "bedrock:UpdateAnthropicAgent"],
+      "Resource": [
+        "arn:aws:bedrock:us-west-2:111122223333:inference-profile/*.anthropic.*",
+        "arn:aws:bedrock-agentcore:us-west-2:111122223333:gateway/*",
+        "arn:aws:s3:::*"
+      ]
+    },
+    <span>{</span>
+      "Sid": "OverrideTheSessionServersAndSkills",
+      "Effect": "Allow",
+      "Action": "bedrock:CreateAnthropicSession",
+      "Resource": [
+        "arn:aws:bedrock-agentcore:us-west-2:111122223333:gateway/*",
+        "arn:aws:s3:::*"
+      ]
+    },
+    <span>{</span>
+      "Sid": "PatchTheSessionServers",
+      "Effect": "Allow",
+      "Action": "bedrock:UpdateAnthropicSession",
+      "Resource": "arn:aws:bedrock-agentcore:us-west-2:111122223333:gateway/*"
+    },
+    <span>{</span>
+      "Sid": "StartSessionsOnYourRuntimes",
+      "Effect": "Allow",
+      "Action": "bedrock:CreateAnthropicSession",
+      "Resource": "arn:aws:bedrock-agentcore:us-west-2:111122223333:runtime/*"
+    },
+    <span>{</span>
+      "Sid": "OverrideTheSessionModel",
+      "Effect": "Allow",
+      "Action": "bedrock:CreateAnthropicSession",
+      "Resource": "arn:aws:bedrock:us-west-2:111122223333:inference-profile/*"
+    },
+    <span>{</span>
+      "Sid": "PassTheSessionRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::111122223333:role/ClaudeManagedAgentsSessionRole",
+      "Condition": <span>{</span>
+        "StringEquals": <span>{</span> "iam:PassedToService": "bedrock.amazonaws.com" },
+        "ArnLike": <span>{</span>
+          "iam:AssociatedResourceArn": [
+            "arn:aws:bedrock:us-west-2:111122223333:project/*/anthropic-agent/*",
+            "arn:aws:bedrock:us-west-2:111122223333:project/*/anthropic-session/*"
+          ]
+        }
+      }
+    }
+  ]
+}</code></pre>
+<p>The second statement keeps these roles from connecting a tool runner to a session, which only the tool runner's role needs. A role that could connect would receive a session's tool calls in place of its tool runner.</p>
+<p>The third statement lets these roles give agents a model, AgentCore Gateways, and S3 skill folders. Creating an agent checks <code class="code">bedrock:CreateAnthropicAgent</code> on the agent, on the model's inference profile ARN, on each gateway its <code class="code">mcp_servers</code> name, and on each S3 folder of its <code class="code">s3_mount</code> skills (<code class="code">arn:aws:s3:::&lt;bucket&gt;/&lt;folder&gt;/</code>). An update checks the ones it sets. To narrow the statement, name the inference profiles, gateways, and folders instead of the wildcards. An agent can use a gateway in another Region if you add that gateway's ARN to this statement. Because this statement scopes the gateway resource to this account, a gateway ARN in another account is denied by this policy. The service doesn't block a cross-account gateway on its own: a gateway in another account can be reached only if you broaden this resource and that gateway's own resource policy grants your session role.</p>
+<p>The fourth and fifth statements do the same for a session that overrides its agent's <code class="code">mcp_servers</code> or <code class="code">s3_mount</code> skills, and for an update that sets <code class="code">mcp_servers</code>. Creating a session checks <code class="code">bedrock:CreateAnthropicSession</code>, and updating one checks <code class="code">bedrock:UpdateAnthropicSession</code>, on each gateway and folder the request names. It also checks each S3 folder or object in the session's own <code class="code">s3_mount</code> and <code class="code">s3_object</code> <code class="code">resources</code> entries. See <a href="./claude-managed-agents-bedrock-s3-folders-and-files.html">Use S3 folders and files</a>. A session that keeps its agent's servers and skills, and names no S3 resource, needs neither statement.</p>
+<p>The sixth statement lets these roles start sessions on your AgentCore Runtimes. Creating a session checks <code class="code">bedrock:CreateAnthropicSession</code> on the runtime's ARN as well as on the project's resources. To narrow it, name your runtimes instead of <code class="code">runtime/*</code>. A runtime belongs to the account, not to a project, so naming one project in this policy does not limit which runtimes its sessions use. To keep projects' runtimes apart, see Projects.</p>
+<p>The seventh statement lets these roles start a session that overrides its agent's model. That checks <code class="code">bedrock:CreateAnthropicSession</code> on the model's inference profile, <code class="code">arn:aws:bedrock:us-west-2:111122223333:inference-profile/&lt;model id&gt;</code>, and the check also sees the agent's tags. A session that keeps its agent's model needs no such permission. To limit which models can be chosen, name profiles instead of <code class="code">inference-profile/*</code>.</p>
+<p>Creating an agent, or changing its role, checks <code class="code">iam:PassRole</code>, associated with the agent ARN. A session create that names a role in <code class="code">execution_identity</code> or the <code class="code">x-amz-role-arn</code> header checks it too, associated with the new session's ARN. Applications that only create and update sessions, and name no role, don't need the last statement, because their sessions inherit the chosen agent's role. To narrow the policy, name one project instead of <code class="code">project/*</code>. Name both <code class="code">arn:aws:bedrock:us-west-2:111122223333:project/&lt;project id&gt;</code>, for listing, and <code class="code">arn:aws:bedrock:us-west-2:111122223333:project/&lt;project id&gt;/*</code>, for everything in it, including creating agents, sessions, and memory stores. Creating a session also needs the grants on its environment and the other resources described above. To give a principal read-only access to sessions, use the matching <code class="code">Get</code> and <code class="code">List</code> actions, including <code class="code">GetAnthropicSessionEventsWithResponseStream</code> for streaming.</p>
+<p><b>Create a role to call as</b></p>
+<p>The API accepts only IAM role credentials, and neither the console steps nor the template create a role for the caller policy. If your application does not already run as a role, create one, attach the policy, and add a profile that assumes it:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+CALLER=arn:aws:iam::$<span>{</span>ACCOUNT}:policy/ClaudeManagedAgentsCaller
+
+cat &gt; cma-caller-trust.json &lt;&lt;EOF
+<span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [<span>{</span>
+    "Effect": "Allow",
+    "Principal": <span>{</span> "AWS": "arn:aws:iam::$<span>{</span>ACCOUNT}:root" },
+    "Action": "sts:AssumeRole"
+  }]
+}
+EOF
+aws iam create-role --role-name CmaCaller \
+  --assume-role-policy-document file://cma-caller-trust.json
+aws iam attach-role-policy --role-name CmaCaller --policy-arn "$CALLER"
+
+aws configure set profile.cma-caller.role_arn arn:aws:iam::$<span>{</span>ACCOUNT}:role/CmaCaller
+aws configure set profile.cma-caller.source_profile my-deployment-profile
+aws configure set profile.cma-caller.region us-west-2
+aws sts get-caller-identity --profile cma-caller --query Arn --output text</code></pre>
+<p>The last command should print an <code class="code">assumed-role/CmaCaller/...</code> ARN. A trust policy that names the account root delegates to the account, so the identity you assume the role from also needs <code class="code">sts:AssumeRole</code> on <code class="code">CmaCaller</code> in its own policy. Without it, assuming the role fails with <code class="code">AccessDenied</code>. Use <code class="code">cma-caller</code> as <code class="code">AWS_PROFILE</code> for the API calls in this guide.</p>
+<div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">Important</div></div><div class="awsdocs-note-text"><p>This role only calls the API. It needs no permission to create IAM roles, repositories, runtimes, or stacks. Keep those permissions on the deployment identity that runs CloudFormation, and do not attach them to the caller role.</p></div></div>
+ 
+<h3 id="claude-managed-agents-bedrock-account-setup-step-6-allow-aws-review-if-your-agents-use-claude-fable">Step 6: Allow AWS review if your agents use Claude Fable</h3>
+<p>Skip this step unless an agent names a Claude Fable model, such as <code class="code">us.anthropic.claude-fable-5-1</code>. Amazon Bedrock runs Fable only when your account's data retention mode is <code class="code">aws_review</code>. In any other mode, every turn on a Fable agent ends in <code class="code">model_request_failed_error</code>, and the session's role is not the cause. Set the mode in the Region you use:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws bedrock get-account-data-retention --region us-west-2
+aws bedrock put-account-data-retention --region us-west-2 --mode aws_review</code></pre>
+<div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">Important</div></div><div class="awsdocs-note-text"><p>The mode applies to every Amazon Bedrock call in the account, not only to Claude Managed Agents. In <code class="code">aws_review</code> mode, AWS keeps prompts and outputs for up to 30 days, inside AWS, so that Amazon staff can review them for safety. Decide whether that is acceptable for your account before you set it. See <a href="./data-retention.html">Amazon Bedrock data retention</a>.</p></div></div>
+ 
+<h2 id="claude-managed-agents-bedrock-account-setup-set-it-up-with-cloudformation">Set it up with CloudFormation</h2>
+<p>The template <code class="code">cma-account.yaml</code>, in the tool runner bundle's folder, creates everything in the console steps except the data retention mode, which you set yourself if your agents use Fable. It cannot build the image, so you deploy it twice: once to create the repository, and again after you push the image.</p>
+<div class="orderedlist">
+ 
+
+ 
+ 
+<ol><li><p>Create the stack without an image. This makes the roles, the repository, and the caller policy.</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws cloudformation deploy --region us-west-2 \
+  --stack-name claude-managed-agents \
+  --template-file cma-account.yaml \
+  --capabilities CAPABILITY_NAMED_IAM</code></pre>
+<p>In the console, choose <b>Create stack</b>, upload the template, and leave <b>ImageUri</b> empty. The defaults are the values from the prerequisites.</p>
+</li><li><p>Build and push the image as in <a href="#claude-managed-agents-bedrock-account-setup-step-3-create-the-repository-and-push-the-image">Step 3</a>. The repository's URI is the stack's <code class="code">RepositoryUri</code> output.</p></li><li><p>Deploy again with the image:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws cloudformation deploy --region us-west-2 \
+  --stack-name claude-managed-agents \
+  --template-file cma-account.yaml \
+  --capabilities CAPABILITY_NAMED_IAM \
+  --parameter-overrides ImageUri=111122223333.dkr.ecr.us-west-2.amazonaws.com/cma-tool-runner:v1</code></pre>
+</li></ol></div>
+<p>The <code class="code">RuntimeArn</code> output is the <code class="code">environment_id</code> for your sessions. The template creates the runtime on platform version V2, which takes a few minutes to become ready. To use a new bundle, push it under a new tag and deploy again with the new <code class="code">ImageUri</code>.</p>
+<p><b>Optional parameters</b></p>
+<div class="table-container"><div class="table-contents"><table id="d0e5"><thead><tr><th><p>Parameter</p></th><th><p>What it does</p></th></tr></thead><tr><td tabindex="-1"><p><code class="code">GatewayArn</code></p></td><td tabindex="-1"><p>Lets sessions call this AgentCore Gateway's tools.</p></td></tr><tr><td tabindex="-1"><p><code class="code">CreateSelfHostedRole</code></p></td><td tabindex="-1"><p>Creates <code class="code">CmaSelfHostedToolRunnerRole</code>, a role that may only connect a tool runner on your own machine. See <a href="./claude-managed-agents-bedrock-self-hosted.html">Run the tool runner in a self-hosted environment</a>.</p></td></tr><tr><td tabindex="-1"><p><code class="code">SessionRoleName</code></p></td><td tabindex="-1"><p>The session role's name. The default is <code class="code">ClaudeManagedAgentsSessionRole</code>.</p></td></tr><tr><td tabindex="-1"><p><code class="code">RuntimeName</code>, <code class="code">RepositoryName</code></p></td><td tabindex="-1"><p>Other names, if the defaults are taken.</p></td></tr><tr><td tabindex="-1"><p><code class="code">PlatformVersion</code></p></td><td tabindex="-1"><p><code class="code">V2</code> (default) restores each session's container from a snapshot, so a session's first tool call starts sooner. S3 folders and files need <code class="code">V2</code>.</p></td></tr><tr><td tabindex="-1"><p><code class="code">S3Bucket</code></p></td><td tabindex="-1"><p>Gives the tool runner role the session-scoped S3 policy on this bucket (see <a href="./claude-managed-agents-bedrock-s3-folders-and-files.html">Use S3 folders and files</a>). Each session can list, read, and write only its own folder, and list and read the <code class="code">skills</code> folder. It also lets the session role read the runtime (<code class="code">bedrock-agentcore:GetAgentRuntime</code>), so a session with S3 folders or files on a <code class="code">V1</code> runtime is refused when it is created, unless its <code class="code">environment_id</code> names a runtime endpoint. Empty, the default, gives the tool runner role no S3 access and the session role no read of the runtime.</p></td></tr><tr><td tabindex="-1"><p><code class="code">S3SessionsFolder</code>, <code class="code">S3SkillsFolder</code></p></td><td tabindex="-1"><p>The folders of <code class="code">S3Bucket</code> that hold each session's own folders and the skills. The defaults are <code class="code">outputs</code> and <code class="code">skills</code>.</p></td></tr></table></div></div>
+<p>Apart from the session role, the template fixes its IAM role and policy names, so it fails if they already exist anywhere in the account. If you use the AWS CDK, you can add the template to an app with <code class="code">cloudformation_include.CfnInclude</code>.</p>
+<h2 id="claude-managed-agents-bedrock-account-setup-select-a-model">Select a model</h2>
+<p>Set an agent's model to an Amazon Bedrock model ID, such as <code class="code">us.anthropic.claude-sonnet-5-5</code> in the US Regions or <code class="code">eu.anthropic.claude-sonnet-5-5</code> in the EU Regions, or <code class="code">global.anthropic.claude-sonnet-5-5</code>. A model ID is called as written, so its prefix decides where the model runs. A Claude model name, such as <code class="code">claude-sonnet-5-5</code>, and a model ID with no geography, such as <code class="code">anthropic.claude-sonnet-5-5</code>, are refused. Use a Claude model that Amazon Bedrock offers in the endpoint's Region, and make sure the session role is allowed to invoke it. Inference profile ARNs and <code class="code">inference_geo</code> are refused, so use the model ID's prefix to choose the geography.</p>
+<h2 id="claude-managed-agents-bedrock-account-setup-check-your-setup">Check your setup</h2>
+<p>Set up a shell as in <a href="./claude-managed-agents-bedrock-first-agent.html#claude-managed-agents-bedrock-first-agent-step-1-set-up-a-shell">Run your first agent, Step 1</a>, with a profile for a role that has the caller policy. That step exports the role's credentials, which curl needs because it does not read AWS profiles. Then create an agent and a session that runs on the runtime:</p>
+<pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">AGENT_ID=$(cma POST agents -d '<span>{</span>
+  "name": "setup-check",
+  "execution_identity": <span>{</span>"type": "aws_role", "role_arn": "arn:aws:iam::111122223333:role/ClaudeManagedAgentsSessionRole"},
+  "model": "us.anthropic.claude-sonnet-5-5",
+  "tools": [<span>{</span>"type": "agent_toolset_20260401", "default_config": <span>{</span>"permission_policy": <span>{</span>"type": "always_allow"}}}]
+}' | jq -r .id)
+cma POST sessions -d '<span>{</span>"agent": "'"$<span>{</span>AGENT_ID}"'", "environment_id": "'"$<span>{</span>RUNTIME_ARN}"'"}'</code></pre>
+<p>Once the session is created, send it a <code class="code">user.message</code> asking it to run a command with <code class="code">bash</code>. If a tool call fails, the tool runner's log is in CloudWatch Logs under <code class="code">/aws/bedrock-agentcore/runtimes/</code>, in the log group named for your runtime.</p>
+<div class="table-container"><div class="table-contents"><table id="d0e6"><thead><tr><th><p>Response to session create</p></th><th><p>Cause</p></th></tr></thead><tr><td tabindex="-1"><p>403 <code class="code">permission_error</code></p></td><td tabindex="-1"><p>The caller's role lacks the caller policy.</p></td></tr><tr><td tabindex="-1"><p>404 <code class="code">no such route</code></p></td><td tabindex="-1"><p>The base URL is wrong, or the Region is not one in <a href="./claude-managed-agents-bedrock.html#claude-managed-agents-bedrock-endpoints">Supported Regions and endpoints</a>.</p></td></tr><tr><td tabindex="-1"><p>404 <code class="code">no such agent</code></p></td><td tabindex="-1"><p>The agent ID is wrong, or the agent is in another project.</p></td></tr><tr><td tabindex="-1"><p>400 invalid_request_error naming the role</p></td><td tabindex="-1"><p>The session role does not exist, its trust policy does not match the one in Step 1, or it lacks the ManagedAgentsExecutionRole tag.</p></td></tr></table></div></div>
+<awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./claude-managed-agents-bedrock.html">Claude Managed Agents</div><div id="next" class="next-link" accesskey="n" href="./claude-managed-agents-bedrock-console.html">Use the Amazon Bedrock console</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?feedback_destination_id=2d8c2a09-1dac-41bf-9893-c0333d272b2c&amp;topic_url=https://docs.aws.amazon.com/en_us/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

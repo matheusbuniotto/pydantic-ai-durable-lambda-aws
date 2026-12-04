@@ -1,0 +1,92 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  agent-paths Lab 2 - role de execucao (least privilege) + log group (retencao 1 dia) da Lambda durable.
+  A funcao em si e criada pela CLI (--durable-config so vale na criacao) - ver LAB-PLAN.md.
+Parameters:
+  FunctionName: { Type: String, Default: agentpaths-durable }
+  BucketName:   { Type: String, Default: agent-paths-182313261298-use2 }
+  AllowBedrock: { Type: String, Default: "false", AllowedValues: ["true", "false"] }   # Lab 2B (Haiku via Bedrock)
+  AnthropicSsmParam: { Type: String, Default: "" }   # Lab 2B-direto: ex. /agent-paths/anthropic-api-key
+  DatabricksSsmPrefix: { Type: String, Default: "" } # tool run_sql_readonly: ex. /agent-paths/databricks (parametros <prefix>/token ou <prefix>/client_id + client_secret)
+Conditions:
+  WithBedrock: !Equals [!Ref AllowBedrock, "true"]
+  WithSsm: !Not [!Equals [!Ref AnthropicSsmParam, ""]]
+  WithDatabricks: !Not [!Equals [!Ref DatabricksSsmPrefix, ""]]
+Resources:
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${FunctionName}"
+      RetentionInDays: 1
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: agentpaths-durable-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: least-priv
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Checkpoint
+                Effect: Allow
+                Action: [lambda:CheckpointDurableExecution, lambda:GetDurableExecutionState]
+                Resource: !Sub "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}:*"
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "${LogGroup.Arn}:*"
+              - Sid: ReadBundle
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "arn:${AWS::Partition}:s3:::${BucketName}/agents/*"
+              - Sid: WriteReports
+                Effect: Allow
+                Action: [s3:PutObject, s3:PutObjectTagging]   # PutObjectTagging: o PutObject envia tags (owner/lab/project) no mesmo request
+                Resource: !Sub "arn:${AWS::Partition}:s3:::${BucketName}/outputs/*"
+              - Sid: ListBundle
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub "arn:${AWS::Partition}:s3:::${BucketName}"
+                Condition: { StringLike: { "s3:prefix": ["agents/*"] } }
+              - !If
+                - WithBedrock
+                - Sid: InvokeHaikuOnly
+                  Effect: Allow
+                  Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+                  Resource:
+                    - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-5-5"
+                    - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"
+                - !Ref "AWS::NoValue"
+              - !If
+                - WithSsm
+                - Sid: ReadAnthropicKey
+                  Effect: Allow
+                  Action: ssm:GetParameter
+                  Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AnthropicSsmParam}"
+                - !Ref "AWS::NoValue"
+              - !If
+                - WithDatabricks
+                - Sid: ReadDatabricksCredential
+                  Effect: Allow
+                  Action: ssm:GetParameter
+                  Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${DatabricksSsmPrefix}/*"
+                - !Ref "AWS::NoValue"
+              - !If
+                - WithDatabricks
+                - Sid: DecryptSsmDefaultKeyViaSsmOnly
+                  Effect: Allow
+                  Action: kms:Decrypt
+                  Resource: !Sub "arn:${AWS::Partition}:kms:${AWS::Region}:${AWS::AccountId}:key/*"   # a chave aws/ssm e uma key da conta; so vale via SSM
+                  Condition:
+                    StringEquals:
+                      "kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com"
+                      "kms:CallerAccount": !Ref "AWS::AccountId"
+                - !Ref "AWS::NoValue"
+Outputs:
+  RoleArn: { Value: !GetAtt Role.Arn }

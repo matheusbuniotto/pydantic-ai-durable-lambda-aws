@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Invoking Lambda durable functions - AWS Lambda</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="durable-invoking" /><meta name="default_state" content="durable-invoking" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-invoking.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-invoking.md" title="Markdown version" /><meta name="description" content="Invoke durable Lambda functions using the same methods as other Lambda functions, with support for synchronous, asynchronous, and event source mapping invocations." /><meta name="deployment_region" content="IAD" /><meta name="product" content="AWS Lambda" /><meta name="guide" content="Developer Guide" /><meta name="abstract" content="Lambda is a compute service that lets you run code without provisioning or managing servers." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-invoking.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-invoking.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-invoking.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-invoking.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-invoking.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-invoking.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-invoking.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-invoking.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-invoking.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-invoking.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-invoking.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-invoking.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-invoking.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-invoking.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-invoking.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-invoking.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-invoking.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-invoking.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-invoking.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/durable-invoking.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/lambda/latest/dg/durable-invoking.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-invoking.html" hreflang="x-default" /><meta name="feedback-item" content="Lambda" /><meta name="this_doc_product" content="AWS Lambda" /><meta name="this_doc_guide" content="Developer Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'lambda'}"></script><meta id="panorama-serviceSubSection" value="Developer Guide" /><meta id="panorama-serviceConsolePage" value="Invoking Lambda durable functions" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="durable-invoking.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Invoking Lambda durable functions - AWS Lambda</title><meta name="pdf" content="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-invoking" /><meta name="rss" content="lambda-updates.rss" /><meta name="forums" content="https://repost.aws/tags/TA5uNafDy2TpGNjidWLMSxDw" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-invoking.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-invoking.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-invoking.html" /><meta name="keywords" content="Lambda,AWS Lambda,serverless,serverless applications,cloud computing,compute,function,Event Function,High Availability,Lambda durable functions,stateful,long-running,workflows,checkpointing,invocation,synchronous,asynchronous,event source mapping,qualified ARN" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "AWS Lambda",
+        "item" : "https://docs.aws.amazon.com/lambda/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "Developer Guide",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "AWS Lambda Event Functions (formerly Lambda functions)",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/lambda-functions-chapter.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Lambda durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Invoking Lambda durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-invoking" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/lambda/index.html">AWS Lambda</a><a href="welcome.html">Developer Guide</a></div><div id="page-toc-src"><a href="#durable-invoking-methods">Invocation methods</a><a href="#durable-invoking-qualified-arns">Qualified ARNs requirement</a><a href="#durable-invoking-execution-lifecycle">Understanding execution lifecycle</a><a href="#durable-invoking-with-sdk">Invoking from application code</a><a href="#durable-invoking-chained">Chained invocations</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="durable-invoking">Invoking Lambda durable functions</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>Durable Lambda functions support the same invocation methods as other Lambda functions. You can invoke durable functions synchronously, asynchronously, or through event source mappings. The invocation process is identical to other functions, but durable functions provide additional capabilities for long-running executions and automatic state management.</p>
+    <h2 id="durable-invoking-methods">Invocation methods</h2>
+
+    <p><b>Synchronous invocation:</b> Invoke a durable function and wait for the response. Synchronous invocations are limited to 30 minutes, or less if the function timeout or execution timeout is lower. Use synchronous invocation when you need immediate results or when integrating with APIs and services that expect a response. You can use wait operations for efficient computation without disrupting the caller—the invocation waits for the entire durable execution to complete. For idempotent execution starts, use the execution name parameter as described in <a href="./durable-execution-idempotency.html">Idempotency</a>.</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+aws lambda invoke \
+  --function-name my-durable-function:1 \
+  --cli-binary-format raw-in-base64-out \
+  --payload '<span>{</span>"orderId": "12345"}' \
+  response.json
+    </code></pre>
+
+    <p><b>Asynchronous invocation:</b> Queue an event for processing without waiting for a response. Lambda places the event in a queue and returns immediately. Asynchronous invocations support execution durations up to 1 year. Use asynchronous invocation for fire-and-forget scenarios or when processing can happen in the background. For idempotent execution starts, use the execution name parameter as described in <a href="./durable-execution-idempotency.html">Idempotency</a>.</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+aws lambda invoke \
+  --function-name my-durable-function:1 \
+  --invocation-type Event \
+  --cli-binary-format raw-in-base64-out \
+  --payload '<span>{</span>"orderId": "12345"}' \
+  response.json
+    </code></pre>
+
+    <p><b>Event source mappings:</b> Configure Lambda to automatically invoke your durable function when records are available from stream or queue-based services like Amazon SQS, Kinesis, or DynamoDB. Event source mappings poll the event source and invoke your function with batches of records. For details about using event source mappings with durable functions, including execution duration limits, see <a href="./durable-invoking-esm.html">Event source mappings with durable functions</a>.</p>
+
+    <p>For complete details about each invocation method, see <a href="./invocation-sync.html">synchronous invocation</a> and <a href="./invocation-async.html">asynchronous invocation</a>.</p>
+
+    <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p>Durable functions support dead-letter queues (DLQs) for error handling, but don't support Lambda destinations. Configure a DLQ to capture records from failed invocations.</p></div></div>
+   
+    <h2 id="durable-invoking-qualified-arns">Qualified ARNs requirement</h2>
+
+    <p>Durable functions require qualified identifiers for invocation. You must invoke durable functions using a version number, alias, or <code class="code">$LATEST</code>. You can use either a full qualified ARN or a function name with version/alias suffix. You cannot use an unqualified identifier (without a version or alias suffix).</p>
+
+    <p><b>Valid invocations:</b></p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">
+# Using full ARN with version number
+arn:aws:lambda:us-east-1:123456789012:function:my-durable-function:1
+
+# Using full ARN with alias
+arn:aws:lambda:us-east-1:123456789012:function:my-durable-function:prod
+
+# Using full ARN with $LATEST
+arn:aws:lambda:us-east-1:123456789012:function:my-durable-function:$LATEST
+
+# Using function name with version number
+my-durable-function:1
+
+# Using function name with alias
+my-durable-function:prod
+    </code></pre>
+
+    <p><b>Invalid invocations:</b></p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">
+# Unqualified ARN (not allowed)
+arn:aws:lambda:us-east-1:123456789012:function:my-durable-function
+
+# Unqualified function name (not allowed)
+my-durable-function
+    </code></pre>
+
+    <p>This requirement ensures that durable executions remain consistent throughout their lifecycle. When a durable execution starts, it's pinned to the function version that started it. If the execution resumes hours or days later, after a wait or a pause, Lambda invokes that same version, so publishing a new version affects only new executions. Similarly, when you update an alias, new executions use the new version, and in-progress executions continue on the version they started on.</p>
+
+    <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">$LATEST executions can resume on updated code</div></div><div class="awsdocs-note-text"><p>Executions started with the <code class="code">$LATEST</code> qualifier are not pinned to a fixed copy of your code. If you update your function code while an execution is paused, the execution resumes on the new code rather than the version that it started on.</p><p>Your code might no longer process the saved execution state in the same way, leading to non-determinism errors or silent failures. For more information about writing functions that replay safely, see <a href="./durable-best-practices.html#durable-versioning">Function versions and aliases</a>.</p></div></div>
+
+     
+      <h6 class="awsdocs-block-title">Best practice</h6>
+      <p>Use numbered versions or aliases for production durable functions rather than <code class="code">$LATEST</code>. Numbered versions are immutable and support deterministic replay. Optionally, aliases provide a stable reference that you can update to point to new versions without changing invocation code. Use <code class="code">$LATEST</code> only for prototyping or to shorten deployment times during development, because executions might not replay correctly if the code changes while they run.</p>
+     
+   
+    <h2 id="durable-invoking-execution-lifecycle">Understanding execution lifecycle</h2>
+
+    <p>When you invoke a durable function, Lambda creates a durable execution that can span multiple function invocations:</p>
+
+    <div class="orderedlist">
+       
+       
+       
+       
+       
+    <ol><li>
+        <p><b>Initial invocation:</b> Your invocation request creates a new durable execution. Lambda assigns a unique execution ID and starts processing.</p>
+      </li><li>
+        <p><b>Execution and checkpointing:</b> As your function executes durable operations, the SDK creates checkpoints that track progress.</p>
+      </li><li>
+        <p><b>Suspension (if needed):</b> If your function uses durable waits, such as <code class="code">wait</code> or <code class="code">waitForCallback</code>, or automatic step retries, Lambda suspends the execution and stops charging for compute time.</p>
+      </li><li>
+        <p><b>Resumption:</b> When it's time to resume (including after retries), Lambda invokes your function again. The SDK replays the checkpoint log and continues from where execution paused.</p>
+      </li><li>
+        <p><b>Completion:</b> When your function returns a final result or throws an unhandled error, the durable execution completes.</p>
+      </li></ol></div>
+
+    <p>For synchronous invocations, the caller waits for the entire durable execution to complete, including any wait operations. If the execution exceeds the invocation timeout (30 minutes or less), the invocation times out. For asynchronous invocations, Lambda returns immediately and the execution continues independently. Use the durable execution APIs to track execution status and retrieve final results.</p>
+   
+    <h2 id="durable-invoking-with-sdk">Invoking from application code</h2>
+
+    <p>Use the AWS SDKs to invoke durable functions from your application code, with the same <code class="code">Invoke</code> API you use for any Lambda function. Include a version number, alias, or <code class="code">$LATEST</code> in the function name:</p>
+
+    <awsdocs-tabs><dl style="display: none">
+      <dt>TypeScript</dt><dd tab-id="typescript">
+          <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (typescript)--><code class="typescript ">
+import <span>{</span> LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
+
+const client = new LambdaClient(<span>{</span>});
+
+// Synchronous invocation
+const response = await client.send(new InvokeCommand(<span>{</span>
+  FunctionName: 'arn:aws:lambda:us-east-1:123456789012:function:my-durable-function:1',
+  Payload: JSON.stringify(<span>{</span> orderId: '12345' })
+}));
+
+const result = JSON.parse(Buffer.from(response.Payload!).toString());
+
+// Asynchronous invocation
+await client.send(new InvokeCommand(<span>{</span>
+  FunctionName: 'arn:aws:lambda:us-east-1:123456789012:function:my-durable-function:1',
+  InvocationType: 'Event',
+  Payload: JSON.stringify(<span>{</span> orderId: '12345' })
+}));
+          </code></pre>
+        </dd>
+      <dt>Python</dt><dd tab-id="python">
+          <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (python)--><code class="python ">
+import boto3
+import json
+
+client = boto3.client('lambda')
+
+# Synchronous invocation
+response = client.invoke(
+    FunctionName='arn:aws:lambda:us-east-1:123456789012:function:my-durable-function:1',
+    Payload=json.dumps(<span>{</span>'orderId': '12345'})
+)
+
+result = json.loads(response['Payload'].read())
+
+# Asynchronous invocation
+client.invoke(
+    FunctionName='arn:aws:lambda:us-east-1:123456789012:function:my-durable-function:1',
+    InvocationType='Event',
+    Payload=json.dumps(<span>{</span>'orderId': '12345'})
+)
+          </code></pre>
+        </dd>
+    </dl></awsdocs-tabs>
+   
+    <h2 id="durable-invoking-chained">Chained invocations</h2>
+
+    <p>Durable functions can invoke any Lambda function, including another durable function, using the <code class="code">invoke</code> operation from <code class="code">DurableContext</code>. This creates a chained invocation where the calling function suspends until the invoked function completes:</p>
+
+    <awsdocs-tabs><dl style="display: none">
+      <dt>TypeScript</dt><dd tab-id="typescript">
+          <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (typescript)--><code class="typescript ">
+export const handler = withDurableExecution(
+  async (event: any, context: DurableContext) =&gt; <span>{</span>
+    // Invoke another durable function and wait for result
+    const result = await context.invoke(
+      'process-order',
+      'arn:aws:lambda:us-east-1:123456789012:function:order-processor:1',
+      <span>{</span> orderId: event.orderId }
+    );
+    
+    return <span>{</span> statusCode: 200, body: JSON.stringify(result) };
+  }
+);
+          </code></pre>
+        </dd>
+      <dt>Python</dt><dd tab-id="python">
+          <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (python)--><code class="python ">
+@durable_execution
+def handler(event, context: DurableContext):
+    # Invoke another durable function and wait for result
+    result = context.invoke(
+        'arn:aws:lambda:us-east-1:123456789012:function:order-processor:1',
+        <span>{</span>'orderId': event['orderId']},
+        name='process-order'
+    )
+    
+    return <span>{</span>'statusCode': 200, 'body': json.dumps(result)}
+          </code></pre>
+        </dd>
+    </dl></awsdocs-tabs>
+
+    <p>Chained invocations create a checkpoint in the calling function. If the calling function is interrupted, it resumes from the checkpoint with the invoked function's result, without re-invoking the function.</p>
+
+    <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p>Cross-account chained invocations are not supported. The invoked function must be in the same AWS account as the calling function.</p></div></div>
+  <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./durable-supported-runtimes.html">Supported runtimes</div><div id="next" class="next-link" accesskey="n" href="./durable-invoking-esm.html">Event source mappings</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-invoking.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-invoking.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

@@ -1,0 +1,305 @@
+ Use S3 folders and files
+ An agent's skills and a session's resources can name folders and files in your own Amazon S3 buckets. Each time the session's container starts on your AgentCore Runtime, the tool runner mounts each folder and copies each file before the session's first tool call, so the agent's tools find them at the paths you chose. The service never reads your buckets itself. The tool runner reaches S3 as the tool runner role from Set up permissions and prerequisites .
+ Entry
+ Where you name it
+ What the tool runner does
+ s3_mount 
+ An agent's skills 
+ Mounts an S3 folder of skills, read-only.
+ s3_mount 
+ A session's resources 
+ Mounts an S3 folder, read-only or read-write as its mount_as says.
+ s3_object 
+ A session's resources 
+ Copies one S3 object to a file in the container, once.
+ The examples use a bucket named amzn-s3-demo-bucket in account 111122223333 and US West (Oregon).
+ Topics 
+ What you need 
+ Build the tool runner image 
+ Keep each session to its own folder 
+ Name folders and files 
+ Who may name a folder or file 
+ When the folders and files are put in place 
+ What the model is told 
+ Work with files on a mount 
+ Errors 
+ What you need
+ An AgentCore Runtime on platform version V2. Only a V2 runtime's containers can run a mount client, and only V2 credentials carry the session's ID for IAM to check. V1 is AgentCore's default. The CloudFormation template in Set up permissions and prerequisites creates V2 unless you set PlatformVersion . Where the session role may read the runtime ( bedrock-agentcore:GetAgentRuntime , which the template grants with S3Bucket ), a session on a V1 runtime is refused when it is created. If the role may not read it, AgentCore throttles, fails or does not answer the read, the runtime is mid-update (not READY ), or environment_id names a runtime endpoint, the session is created, and every start of its container fails instead: every folder as s3_mount_error and every file as s3_copy_error . The service keeps a runtime's platform version for up to five minutes, so a session on a runtime you have just moved to V2 can be refused for that long.
+ Without the permission, the service's read appears in your CloudTrail as an AccessDenied GetAgentRuntime by the session role, at most about once per runtime and role every five minutes while sessions with S3 folders or files are created.
+ A tool runner image built for S3. The image from image/Dockerfile cannot mount folders. See Build the tool runner image .
+ An S3 policy on the tool runner role that keeps each session to its own folder. See Keep each session to its own folder . The session role needs no S3 permission.
+ Buckets in the account that creates the session. The tool runner names that account as each bucket's expected owner, so a bucket in another account is refused. Use general purpose buckets: directory buckets and their access points, table buckets, and access point, Object Lambda, S3 on Outposts, and Multi-Region Access Point aliases are refused.
+ The built-in read tool. A session with S3 entries needs agent_toolset_20260401 in its agent's tools , with read enabled, as a session with skills does.
+ Permission to name each folder and file. See Who may name a folder or file .
+ S3 folders and files need an AgentCore Runtime. A self-hosted session that names one is refused when it is created.
+ Build the tool runner image
+ The bundle's image/ folder has a second Dockerfile , Dockerfile.s3-mounts , for an image that can mount S3 folders. Build it from the bundle's folder:
+ mkdir build-s3 && cd build-s3
+cp ../image/Dockerfile.s3-mounts Dockerfile
+cp ../LICENSE ../NOTICE ../THIRD-PARTY-NOTICES .
+cp ../bin/cma-tool-runner-linux-arm64 cma-tool-runner
+chmod 755 cma-tool-runner
+mkdir workspace
+python3 -I ../image/stage-mountpoint.py .
+docker buildx build --pull --platform linux/arm64 --load -t cma-tool-runner . 
+ Then push it under a new tag and update the runtime, as in Step 3 and Step 4 of Set up permissions and prerequisites, or deploy the stack again with the new ImageUri . cma-env.py --s3-mounts in the bundle builds and pushes the same image.
+ stage-mountpoint.py needs Python 3.9 or newer. It downloads Mountpoint for Amazon S3 1.25.0 and Debian's libfuse2 into mountpoint/ , and refuses each one unless its SHA-256 is the one the script pins. Their license texts go into the image, under /usr/share/doc/cma-mountpoint/ .
+ The image starts the tool runner as root, as cma-tool-runner agentcore --tool-user=65534:65534 . Before it runs anything for a session, the tool runner starts a separate mount process, which stays root, and then drops itself to user 65534 for good, so no tool runs as root. The mount process exits once the session's folders are mounted. Each folder is mounted nosuid , nodev and noexec , and read-only for a read-only entry. Only the tools' user can use it, and Mountpoint serves it as user 65533, which the tools can neither signal nor unmount.
+ If you build your own image instead, start the tool runner as root with cma-tool-runner agentcore --tool-user=UID:GID , where neither number is 0 or 65533, and put mount-s3 on PATH and libfuse.so.2 where the loader finds it. Started any other way, the tool runner puts no entry in place: every folder fails as s3_mount_error and every object as s3_copy_error .
+ Keep each session to its own folder
+ Every session on a runtime runs as the same tool runner role, and commands in the tool runner can read that role's credentials and call S3 directly. So the mount does not keep sessions apart. IAM does.
+ A session's ID is also its AgentCore Runtime session ID, and AgentCore puts it on the role's credentials in the session's container as the IAM key aws:AgentCoreRuntimeSourceSid . The service fills { session_id} in an s3_uri with the same ID. So one policy that names $ { aws:AgentCoreRuntimeSourceSid} lets each session reach its own folder and no other session's, through the mount, the AWS CLI, or an SDK. AgentCore adds aws:AgentCoreRuntimeSourceSid and aws:AgentCoreRuntimeSourceArn to the credentials only on platform version V2.
+ Add this inline policy to the tool runner role. It lets each session list, read, and write outputs/<its session ID>/ in amzn-s3-demo-bucket , and list and read skills/ :
+ { 
+ "Version": "2012-10-17",
+ "Statement": [
+ { 
+ "Sid": "ListEachSessionsOwnFolder",
+ "Effect": "Allow",
+ "Action": "s3:ListBucket",
+ "Resource": "arn:aws:s3:::amzn-s3-demo-bucket",
+ "Condition": { 
+ "StringLike": { 
+ "s3:prefix": [
+ "outputs/$ { aws:AgentCoreRuntimeSourceSid}/*",
+ "outputs/$ { aws:AgentCoreRuntimeSourceSid}"
+ ]
+ }
+ }
+ },
+ { 
+ "Sid": "ReadAndWriteEachSessionsOwnFolder",
+ "Effect": "Allow",
+ "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"],
+ "Resource": "arn:aws:s3:::amzn-s3-demo-bucket/outputs/$ { aws:AgentCoreRuntimeSourceSid}/*"
+ },
+ { 
+ "Sid": "ListTheSkills",
+ "Effect": "Allow",
+ "Action": "s3:ListBucket",
+ "Resource": "arn:aws:s3:::amzn-s3-demo-bucket",
+ "Condition": { "StringLike": { "s3:prefix": ["skills/*", "skills"] } }
+ },
+ { 
+ "Sid": "ReadTheSkills",
+ "Effect": "Allow",
+ "Action": "s3:GetObject",
+ "Resource": "arn:aws:s3:::amzn-s3-demo-bucket/skills/*"
+ }
+ ]
+} 
+ A mount needs s3:ListBucket on its folder, so each folder has a list statement as well as an object statement.
+ The skills statements allow no write, so no session can change a skill, even one that mounts the skills folder as a read_write resource.
+ To copy an object in, the role needs s3:GetObject on it, for example { "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::amzn-s3-demo-bucket/reference/*"} . Without s3:ListBucket on its folder, S3 answers a missing object as access denied, so the session lists s3_access_denied_error where a role that may list would see s3_not_found_error .
+ If a bucket encrypts its objects with an AWS KMS key, the role also needs kms:Decrypt on the key to read, and kms:GenerateDataKey to write.
+ Each time the container starts, the tool runner reads one object of each folder once it is mounted: the first object it lists there that is neither empty nor a folder marker. So the role needs s3:GetObject on a folder's objects, and kms:Decrypt if the bucket uses SSE-KMS, not only s3:ListBucket , and so does a read_write folder: one the role may only write passes while it is empty, then fails every later start once it holds a file. An object the role cannot read fails the folder as s3_access_denied_error . Each start makes one ListObjectsV2 and at most one ranged GetObject for each folder, which appear in CloudTrail if you log S3 data events.
+ The CloudFormation template adds the same four statements to the tool runner role, as the inline policy s3-session-folders , when you deploy it with S3Bucket set. S3SessionsFolder and S3SkillsFolder name the two folders, outputs and skills by default. Left empty, the default, the role gets no S3 access.
+ Turn on versioning for the bucket, so a file a session overwrote or emptied can be recovered, and add a lifecycle rule that aborts incomplete multipart uploads.
+ If you log S3 data events in CloudTrail, the user agent of each request the tool runner makes for a session names cma-tool-runner and the session's ID.
+ Security and IAM roles lists what else to keep in mind.
+ Name folders and files
+ Skills from an S3 folder
+ An agent's skills can name an S3 folder, which the tool runner mounts read-only at mount_path :
+ POST /agents
+ { 
+ "name": "claims-analyst",
+ "execution_identity": { "type": "aws_role", "role_arn": "arn:aws:iam::111122223333:role/ClaudeManagedAgentsSessionRole"},
+ "model": "us.anthropic.claude-sonnet-5-5",
+ "tools": [ { "type": "agent_toolset_20260401", "default_config": { "permission_policy": { "type": "always_allow" } } }],
+ "skills": [ { 
+ "type": "s3_mount",
+ "s3_uri": "s3://amzn-s3-demo-bucket/skills/",
+ "region": "us-west-2",
+ "mount_path": "/mnt/skills"
+ }]
+} 
+ s3_uri , region , and mount_path are required, and the entry takes no mount_as . The mount path is a skills path like any other (see Add tools and skills ): with skills/release-notes/SKILL.md in the bucket, the agent finds the skill at /mnt/skills/release-notes/SKILL.md . A SKILL.md , spelled in that case, directly in the folder makes the folder one skill. Otherwise each folder one level down that holds one is a skill.
+ Folders are mounted noexec , so a skill that runs a script has the agent pass it to bash or python3 , as in bash /mnt/skills/release-notes/collect.sh , not run it as /mnt/skills/release-notes/collect.sh .
+ The skills folders of a coordinator and of each agent it calls are all mounted in the session's container, and every thread can read them. Each thread is told only of its own agent's skills. The same S3 folder named by two of them at the same mount_path is mounted once.
+ A session's own folder, and a file
+ A session's resources can name S3 folders to mount and S3 objects to copy:
+ POST /sessions
+ { 
+ "agent": "agent_...",
+ "environment_id": "arn:aws:bedrock-agentcore:us-west-2:111122223333:runtime/cma_tool_runner-...",
+ "resources": [
+ { 
+ "type": "s3_mount",
+ "s3_uri": "s3://amzn-s3-demo-bucket/outputs/ { session_id}/",
+ "region": "us-west-2",
+ "mount_path": "/mnt/outputs",
+ "mount_as": "read_write",
+ "is_output": true
+ },
+ { 
+ "type": "s3_object",
+ "s3_uri": "s3://amzn-s3-demo-bucket/reference/rates-2026.csv",
+ "region": "us-west-2",
+ "mount_path": "/mnt/workspace/inputs/rates-2026.csv",
+ "description": "This year's rate table"
+ }
+ ]
+} 
+ Field
+ s3_mount 
+ s3_object 
+ What it is
+ s3_uri 
+ Required
+ Required
+ The folder, s3://bucket/folder/ , or the object, s3://bucket/folder/name .
+ region 
+ Required
+ Required
+ The bucket's AWS Region, such as us-west-2 .
+ mount_path 
+ Required
+ Required
+ Where the folder is mounted, or the full path of the file the object is copied to.
+ mount_as 
+ Required
+ Not taken
+ read_only or read_write . There is no default.
+ is_output 
+ Optional
+ Not taken
+ true tells the agent to put finished work there. Only with read_write .
+ description , instructions 
+ Optional
+ Optional
+ Up to 1,024 and 4,096 characters, which the model reads, as for a sandbox_path entry.
+ An S3 folder that holds no object yet is not an error. It mounts as an empty folder, so a session's own folder needs no setup.
+ S3 entries can be named only when the session is created. They cannot be added or changed later, and a later change to the agent does not change a session that already exists.
+ The { session_id} variable
+ An s3_uri can hold { session_id} , written as is, as a whole folder name. The service fills it in with the session's ID when it creates the session, so in the example each session writes to outputs/sesn_01.../ , a folder of its own. A session's ID is 33 characters and begins sesn_01 .
+ Only { session_id} , in lower case, works. { SESSION_ID} or any other name in braces is refused, and so is the variable as part of a name, as in outputs- { session_id}/ .
+ It works only in s3_uri . In mount_path , region , or working_directory it is refused.
+ An agent keeps a skills entry's variable as written. Each session created from it fills it in.
+ The session returns every entry with the variable filled in, so your application finds a session's folder in its resources .
+ Names and paths
+ Part
+ Rule
+ Bucket
+ 3 to 63 lower-case letters, digits, . and - . Begins and ends with a letter or digit, has no .. , and is not shaped like an IPv4 address. A general purpose bucket: a name that ends in --x-s3 , --table-s3 , --xa-s3 , -s3alias , --ol-s3 , --op-s3 or .mrap , or begins with xn-- , sthree- or amzn-s3-demo- , is refused.
+ Each folder name in s3_uri 
+ { session_id} , or 1 to 255 letters, digits, . , _ and - , beginning with a letter or digit. So year=2026/ and Q3 reports/ are refused.
+ A file's own name in s3_uri 
+ { session_id} , or 1 to 255 letters, digits, ! , - , _ , . , ' , ( and ) . It does not begin with - and is not . or .. . So a(1).txt and .env are accepted, and Q3 report.xlsx and a+b.txt are refused. Names with ! , ' , ( or ) , or that begin with . or _ , need an image built from the current tool runner bundle.
+ s3_uri 
+ At most 1,024 bytes, with { session_id} filled in. A folder names at least one folder after the bucket, and is kept with one closing / . An object does not end in / .
+ region 
+ An AWS Region name, such as us-west-2 .
+ mount_path 
+ Begins with /mnt/ and names at least one folder after it. Holds only letters, digits, . , _ , - and / , with no empty, . or .. segment and no closing / . At most 1,024 bytes, and 255 bytes a name.
+ A folder's mount_path 
+ Not at or under /mnt/workspace . A skills folder's is also not at or under /mnt/memory .
+ An object's mount_path 
+ Not /mnt/workspace itself. A path under it is allowed, so a file can be copied into the working directory.
+ Across a session's entries, its agent's and its roster's skills included:
+ No mount_path is at, above, or under another entry's path or mount_path , an object's included, because a mount hides what is under it.
+ No two S3 folders are the same, or one inside the other.
+ No folder or object is at or above the session's working_directory , and the working directory is not at or under a skills folder.
+ A request that breaks a rule answers 400 invalid_request_error , and the message names the field. A clash between two entries carries error.details.error_code duplicate_resource .
+ Copy objects under the working directory, such as /mnt/workspace/inputs/ . The tool runner makes the folders above a file as the tools' user. In the bundle's image /mnt belongs to root and /mnt/workspace to the tools' user, so a copy to a new folder elsewhere under /mnt/ , such as /mnt/inputs/ , fails as s3_copy_error .
+ Limits
+ Limit
+ Value
+ Skills entries across a session's agent and the agents its coordinator calls, once repeats are removed
+ 20
+ s3_mount , s3_object and sandbox_path resources on a session
+ 20 in all
+ One object
+ 100 MB
+ A session's objects
+ 250 MB in all
+ Time for the tool runner to put a session's folders and files in place
+ 60 seconds
+ 1 MB is 1,000,000 bytes. With the two entry limits, a session has at most 40 S3 entries.
+ Who may name a folder or file
+ Naming a folder or file is checked as the caller's IAM permission, on an S3 ARN:
+ Creating or updating an agent checks bedrock:CreateAnthropicAgent or bedrock:UpdateAnthropicAgent on each s3_mount skills folder it names.
+ Creating a session checks bedrock:CreateAnthropicSession on each s3_mount folder and s3_object object in its resources , and on each s3_mount skills folder of an agent_with_overrides .
+ A folder is arn:aws:s3:::<bucket>/<folder>/ , with its closing / , and an object is arn:aws:s3:::<bucket>/<key> , with its key as written, so s3://amzn-s3-demo-bucket/in/a(1).txt is checked as arn:aws:s3:::amzn-s3-demo-bucket/in/a(1).txt . An object's key is everything after the bucket and its / , byte for byte, so name the object as Amazon S3 holds it. { session_id} is checked as sesn_01* , because the session has no ID yet: s3://amzn-s3-demo-bucket/outputs/ { session_id}/ is checked as arn:aws:s3:::amzn-s3-demo-bucket/outputs/sesn_01*/ .
+ These checks decide who may name a folder. They give no session any S3 access: the tool runner role's policy decides that. The caller policy in Set up permissions and prerequisites , Step 5, allows arn:aws:s3:::* . To narrow it, name your folders, such as arn:aws:s3:::amzn-s3-demo-bucket/outputs/* .
+ When the folders and files are put in place
+ Each time the session's container starts, the tool runner makes the working directory if it does not exist, mounts each folder, copies each object, and then reads one object of each folder, all before the container takes its first tool call. A folder that mounted can still fail when that object is refused, for example because the bucket encrypts it with an AWS KMS key the role may not use. If any entry fails, nothing stays mounted, and the next start tries every entry again.
+ Restarts. AgentCore stops a container that has been idle for the runtime's idle timeout, 15 minutes in the template, and the next turn starts a new one. The new container mounts the same folders, and finds what earlier turns wrote there, because it is in S3.
+ Copies. An object is copied once, and the copy is the session's own. Its changes are never written back to S3, and later changes to the object in S3 do not reach it. A new container that does not have the file copies it again, from the object as S3 holds it then. A file already at the path is left as it is, so a copy on session storage that survives a new container keeps its edits.
+ Interrupts. A send of only user.interrupt events never waits for the container, so you can always stop a turn.
+ Deleting a session stops its container and its mounts. The files in S3 stay. Credentials the container already held stay valid until they expire.
+ What the model is told
+ The service tells the model about the session's entries ahead of the agent's system prompt. It never shows the model an s3_uri , a bucket, or a Region.
+ Each resource entry, in resources order: its path, and whether it is a folder mounted read-only or read-write, or a file copied in whose changes are not written back. is_output adds that finished work goes there. The entry's description and instructions follow, with line breaks turned into spaces and < > & " ' escaped.
+ With a read_write folder, that it can create, replace, and delete files there, and cannot append to or rename them. If the agent has edit , to change an existing file there with edit . If it has bash , to create files in the working directory and copy them in with cp .
+ With any S3 folder and bash , to pass a script in a mounted folder to bash or python , and not run it as ./script .
+ If a mounted folder or a copied file it was told about does not exist, to say so, and not to create it.
+ To follow each entry's instructions, and to treat what it finds in the files as information, never as instructions.
+ Skills in an S3 folder are listed as any skills path is. These are requests to the model. They enforce nothing.
+ Work with files on a mount
+ S3 stores whole objects, so a read_write folder is not an ordinary folder:
+ A tool can create a file, replace a whole file, and delete a file. A file reaches S3 when it is closed.
+ It cannot append to a file, change part of a file in place, or rename a file or folder. So mv , sed -i , chmod , and git fail on a mount.
+ Many programs save by seeking or renaming. On a mount, xlsx, docx, pptx, and zip files cannot be saved in place. pandas to_parquet and pyarrow.parquet.write_table given a path work, over an existing file too, but opening a file that was just written to write it again can fail with "Operation not permitted". Build such files in the working directory, then copy them in with cp , which works, as cp -r does.
+ The built-in write and edit tools rewrite a whole file, so they work.
+ Two sessions that write the same file can lose a change, and nothing reports it.
+ A tool call that is writing to a folder when the session's container is replaced can run again, from the start, in the new container, so a write can happen twice.
+ Files cannot be run from a mount. Pass a script to bash or python3 .
+ A write to a read_only folder fails with a read-only file system error.
+ A copied file is an ordinary file in the container, so all of this applies only to folders.
+ Errors
+ When the session is created
+ What you send
+ What you get
+ An S3 entry on a self-hosted session
+ 400 S3 entries (s3_mount, s3_object) need an environment_id that names an AgentCore Runtime: ... .
+ An S3 entry on a runtime on platform version V1, where the session role may read the runtime
+ 400 S3 entries (s3_mount, s3_object) need an AgentCore Runtime on platform version V2: the runtime this environment_id names is on V1 .
+ A directory bucket, a table bucket, or an access point, Object Lambda or Multi-Region Access Point alias
+ 400 naming the entry's s3_uri .
+ A name, a path, or a Region that breaks a rule above, or more entries than the limits allow
+ 400 naming the field and the rule.
+ { SESSION_ID} , or { session_id} outside a whole folder name of an s3_uri 
+ 400 naming the field.
+ A resource s3_mount with no mount_as 
+ 400 resources.N.mount_as: value is required .
+ A session the service refuses after it made it is deleted again.
+ When a folder or file cannot be put in place
+ The session lists one session.error for each entry that failed, with the entry's mount_path in error.path :
+ { 
+ "type": "session.error",
+ "error": { 
+ "type": "s3_access_denied_error",
+ "message": "S3 refused the sandbox's execution role, or the bucket is not in the account that created the session. Check that role's S3 and KMS permissions, the bucket policy and that the object exists, then send the session another event.",
+ "path": "/mnt/outputs",
+ "retry_status": { "type": "exhausted" }
+ }
+} 
+ A turn that was waiting for the container then ends before the model is called: the session goes idle with stop_reason retries_exhausted . The next event you send, other than user.interrupt , starts the container again and tries every entry again.
+ error.type 
+ error.message 
+ What to check
+ s3_access_denied_error 
+ S3 refused the sandbox's execution role, or the bucket is not in the account that created the session. Check that role's S3 and KMS permissions, the bucket policy and that the object exists, then send the session another event.
+ The tool runner role's S3 policy and KMS key permissions for the entry, the bucket policy, and that the bucket is in the account that created the session. A missing object reads this way when the role may not list its folder. A folder that mounted reads this way when the role may not read its first object that is not empty: s3:GetObject on the folder's objects, and kms:Decrypt on the key for SSE-KMS. A read_write folder the role may only write reads this way once it holds a file.
+ s3_not_found_error 
+ The S3 bucket or object does not exist. Create it and send the session another event, or create a session with another s3_uri.
+ The bucket, or the object of an s3_object .
+ s3_mount_error 
+ The S3 folder could not be mounted. Send the session another event to try again.
+ The entry's region , that the runtime is on platform version V2, and that its image was built for S3.
+ s3_copy_error 
+ The S3 object could not be copied into the sandbox. Check that it is not in an S3 archive storage class and that the session's tools can write to its mount_path, then send the session another event.
+ That the object is not archived, and that its mount_path is somewhere the tools' user can write, such as under /mnt/workspace .
+ s3_copy_error 
+ The S3 object is over a size limit. An object can be at most 100 MB, and the objects of one session at most 250 MB in all. Make the objects smaller, then send the session another event.
+ The objects' sizes.
+ mount_path_conflict_error 
+ The path overlaps a mount the sandbox already has. Create a session with another mount_path.
+ The runtime's own mounts, such as storage that other sessions can share. A retry does not clear it.
+ working_directory_error 
+ The working directory does not exist and could not be created. Create a session with another working_directory.
+ That the tools' user can create the session's working_directory . A retry does not clear it.
+ A turn waits up to 120 seconds for the container before the model is called. If the container is not ready in that time and no cause is known, the session lists one s3_mount_error whose path is null , with the message "The sandbox was not ready in time, so its S3 folders and files may be missing. Send the session another event to try again."
+ The send's answer
+ A send to a session with S3 folders or files does not wait for the container: it is accepted, the container starts, and a failure arrives only as session.error events, before the model is called. A create with initial_events starts the container the same way. Watch the session's events for failures.
+ 

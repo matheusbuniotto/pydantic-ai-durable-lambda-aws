@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=https://platform.claude.com/schemas/ant/beta/memory_store.json
+# Só vale para o Caminho 1. Não é aplicado no lab mínimo (ficaria fora do plano).
+name: demo-analyst notas
+description: Notas que o demo-analyst guarda entre sessões.

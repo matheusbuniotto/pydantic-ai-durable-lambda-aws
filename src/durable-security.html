@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Security and permissions for Lambda durable functions - AWS Lambda</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="durable-security" /><meta name="default_state" content="durable-security" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-security.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-security.md" title="Markdown version" /><meta name="description" content="Configure IAM permissions for durable functions and understand security features including state encryption and CloudTrail logging." /><meta name="deployment_region" content="IAD" /><meta name="product" content="AWS Lambda" /><meta name="guide" content="Developer Guide" /><meta name="abstract" content="Lambda is a compute service that lets you run code without provisioning or managing servers." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-security.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-security.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-security.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-security.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-security.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-security.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-security.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-security.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-security.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-security.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-security.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-security.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-security.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-security.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-security.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-security.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-security.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-security.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-security.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/durable-security.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/lambda/latest/dg/durable-security.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-security.html" hreflang="x-default" /><meta name="feedback-item" content="Lambda" /><meta name="this_doc_product" content="AWS Lambda" /><meta name="this_doc_guide" content="Developer Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'lambda'}"></script><meta id="panorama-serviceSubSection" value="Developer Guide" /><meta id="panorama-serviceConsolePage" value="Security and permissions for Lambda durable functions" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="durable-security.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Security and permissions for Lambda durable functions - AWS Lambda</title><meta name="pdf" content="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-security" /><meta name="rss" content="lambda-updates.rss" /><meta name="forums" content="https://repost.aws/tags/TA5uNafDy2TpGNjidWLMSxDw" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-security.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-security.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-security.html" /><meta name="keywords" content="Lambda,AWS Lambda,serverless,serverless applications,cloud computing,compute,function,Event Function,High Availability,Lambda durable functions,stateful,long-running,workflows,checkpointing,security,IAM permissions,state encryption,CloudTrail,least privilege" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "AWS Lambda",
+        "item" : "https://docs.aws.amazon.com/lambda/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "Developer Guide",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "AWS Lambda Event Functions (formerly Lambda functions)",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/lambda-functions-chapter.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Lambda durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Security and permissions for Lambda durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-security" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/lambda/index.html">AWS Lambda</a><a href="welcome.html">Developer Guide</a></div><div id="page-toc-src"><a href="#durable-iam-permissions">IAM permissions for durable functions</a><a href="#durable-state-encryption">State encryption</a><a href="#durable-cloudtrail-logging">CloudTrail logging</a><a href="#durable-cross-account-access">Cross-account considerations</a><a href="#durable-inherited-security">Inherited Lambda security features</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="durable-security">Security and permissions for Lambda durable functions</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>AWS Lambda durable functions require specific IAM permissions to run and manage durable executions. Follow the principle of least privilege by granting only the permissions each principal needs.</p>
+    <h2 id="durable-iam-permissions">IAM permissions for durable functions</h2>
+
+    <p>For most durable execution API actions, Lambda authorizes the request against the durable execution ARN, not the function ARN. A durable execution is a sub-resource of a function version, and its ARN extends the function ARN:</p>
+
+    <p><code class="code">arn:aws:lambda:<code class="replaceable">region</code>:<code class="replaceable">account-id</code>:function:<code class="replaceable">function-name</code>:<code class="replaceable">qualifier</code>/durable-execution/<code class="replaceable">execution-name</code>/<code class="replaceable">execution-id</code></code></p>
+
+    <p>The qualifier in a durable execution ARN is always <code class="code">$LATEST</code> or a version number.</p>
+
+    <p>If your policy specifies an unqualified function ARN in the Resource element, Lambda denies the request because an unqualified ARN never matches a durable execution ARN. To grant access, append a qualifier pattern to the function ARN:</p>
+
+    <div class="itemizedlist">
+       
+       
+    <ul class="itemizedlist"><li class="listitem"><p><code class="code">arn:aws:lambda:us-east-1:123456789012:function:my-function:*</code> – Matches durable executions of every version.</p></li><li class="listitem"><p><code class="code">arn:aws:lambda:us-east-1:123456789012:function:my-function:1/durable-execution/*</code> – Matches durable executions of version 1 only.</p></li></ul></div>
+
+    <p>Most policies use the <code class="code">:*</code> form because version numbers can change with each deployment.</p>
+
+    <div class="awsdocs-note awsdocs-warning"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">Aliases do not apply to durable execution permissions</div></div><div class="awsdocs-note-text"><p>You can invoke a durable function through an alias, but the resulting execution's ARN contains the resolved version number.</p></div></div>
+
+     
+      <h3 id="durable-execution-role">Execution role permissions</h3>
+
+      <p>Your durable function's execution role must have permissions to create checkpoints and retrieve execution state. The following policy shows the minimum required permissions:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "Version": "2012-10-17",
+    "Statement": [
+        <span>{</span>
+            "Effect": "Allow",
+            "Action": [
+                "lambda:CheckpointDurableExecution",
+                "lambda:GetDurableExecutionState"
+            ],
+            "Resource": "arn:aws:lambda:region:account-id:function:function-name:*"
+        }
+    ]
+}</code></pre>
+
+      <p>When you create a durable function using the console, Lambda automatically adds these permissions to the execution role. If you create the function using the AWS CLI or AWS CloudFormation, add these permissions to your execution role.</p>
+
+      <p>For Lambda to assume your execution role, the role's trust policy must specify the Lambda service principal (<code class="code">lambda.amazonaws.com</code>) as a trusted service. The following example shows a trust policy that grants Lambda permission to assume the role.</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [
+    <span>{</span>
+      "Effect": "Allow",
+      "Principal": <span>{</span>
+        "Service": "lambda.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}</code></pre>
+
+       
+        <h6 class="awsdocs-block-title">Least privilege principle</h6>
+        <p>Scope the <code class="code">Resource</code> element to specific function ARNs instead of using wildcards. This limits the execution role to checkpoint operations for only the functions that need them.</p>
+       
+
+      <div class="example"><h6 class="awsdocs-block-title">Example Scoped permissions for multiple functions</h6><div class="example-contents"><pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "Version": "2012-10-17",
+    "Statement": [
+        <span>{</span>
+            "Effect": "Allow",
+            "Action": [
+                "lambda:CheckpointDurableExecution",
+                "lambda:GetDurableExecutionState"
+            ],
+            "Resource": [
+                "arn:aws:lambda:us-east-1:123456789012:function:orderProcessor:*",
+                "arn:aws:lambda:us-east-1:123456789012:function:paymentHandler:*"
+            ]
+        }
+    ]
+}</code></pre></div></div>
+
+      <p>Alternatively, you can use the AWS managed policy <code class="code">AWSLambdaBasicDurableExecutionRolePolicy</code> which includes the required durable execution permissions along with basic Lambda execution permissions for Amazon CloudWatch Logs.</p>
+
+     
+
+     
+      <h3 id="durable-manage-permissions">Permissions for managing durable executions</h3>
+
+      <p>Lambda authorizes the <code class="code">lambda:GetDurableExecution</code>, <code class="code">lambda:GetDurableExecutionHistory</code>, <code class="code">lambda:StopDurableExecution</code>, <code class="code">lambda:PauseDurableExecution</code>, <code class="code">lambda:ResumeDurableExecution</code>, and <code class="code">lambda:DeleteDurableExecution</code> actions against the durable execution ARN. Grant <code class="code">lambda:DeleteDurableExecution</code> only to principals that are allowed to permanently remove execution data.</p>
+
+      <p>To list the durable executions of a function, use <code class="code">lambda:ListDurableExecutionsByFunction</code>. Lambda authorizes this action against the function ARN from the request. The following rules apply to ARN matching:</p>
+      <div class="itemizedlist">
+         
+         
+      <ul class="itemizedlist"><li class="listitem"><p>A policy that grants the unqualified function ARN matches only requests that use the unqualified function name.</p></li><li class="listitem"><p>A policy that grants a qualified ARN matches only requests that use a qualified function name.</p></li></ul></div>
+      <p>For more information, see <a href="./lambda-api-permissions-ref.html#function-resources">Referencing functions in the Resource section of policies</a>.</p>
+
+      <p>To match requests made with either form of the function name, include both the unqualified and the qualified function ARN, as the following policy shows:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "Version": "2012-10-17",
+    "Statement": [
+        <span>{</span>
+            "Sid": "ManageDurableExecutions",
+            "Effect": "Allow",
+            "Action": [
+                "lambda:GetDurableExecution",
+                "lambda:GetDurableExecutionHistory",
+                "lambda:StopDurableExecution",
+                "lambda:PauseDurableExecution",
+                "lambda:ResumeDurableExecution",
+                "lambda:DeleteDurableExecution"
+            ],
+            "Resource": "arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:*"
+        },
+        <span>{</span>
+            "Sid": "ListDurableExecutions",
+            "Effect": "Allow",
+            "Action": "lambda:ListDurableExecutionsByFunction",
+            "Resource": [
+                "arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction",
+                "arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:*"
+            ]
+        }
+    ]
+}</code></pre>
+
+     
+
+     
+      <h3 id="durable-callback-permissions">Permissions for sending callbacks</h3>
+
+      <p>The external system that sends a callback result uses the <code class="code">lambda:SendDurableExecutionCallbackSuccess</code>, <code class="code">lambda:SendDurableExecutionCallbackFailure</code>, and <code class="code">lambda:SendDurableExecutionCallbackHeartbeat</code> actions.</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+    "Version": "2012-10-17",
+    "Statement": [
+        <span>{</span>
+            "Sid": "SendCallbacks",
+            "Effect": "Allow",
+            "Action": [
+                "lambda:SendDurableExecutionCallbackSuccess",
+                "lambda:SendDurableExecutionCallbackFailure",
+                "lambda:SendDurableExecutionCallbackHeartbeat"
+            ],
+            "Resource": "arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:*"
+        }
+    ]
+}</code></pre>
+
+      <p>Lambda authorizes callback requests against the ARN of the durable execution that created the callback.</p>
+
+     
+
+   
+    <h2 id="durable-state-encryption">State encryption</h2>
+
+    <p>Lambda durable functions encrypt execution data at rest. Each function execution maintains isolated state that other executions cannot access. You can configure a customer managed key to encrypt durable execution data. For more information, see <a href="./durable-encryption.html">Encrypting AWS Lambda durable execution data</a>.</p>
+
+    <p>Checkpoint data includes:</p>
+    <div class="itemizedlist">
+       
+       
+    <ul class="itemizedlist"><li class="listitem"><p>Step results and errors</p></li><li class="listitem"><p>Chained invoke inputs</p></li></ul></div>
+    <p>For the complete list of durable execution data encrypted at rest, see <a href="./durable-encryption.html#durable-encryption-what-is-encrypted">What is encrypted</a>.</p>
+
+    <p>All data is encrypted in transit using TLS when Lambda reads or writes checkpoint data.</p>
+
+     
+      <h3 id="durable-custom-encryption">Custom encryption with custom serializers and deserializers</h3>
+
+      <p>For critical security requirements, you can implement your own encryption and decryption mechanism using custom serializers and deserializers (SerDer) using durable SDK. This approach gives you full control over the encryption keys and algorithms used to protect checkpoint data.</p>
+
+      <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">Important</div></div><div class="awsdocs-note-text"><p>When you use custom encryption, you lose visibility of operation results in the Lambda console and API responses. Checkpoint data appears encrypted in execution history and cannot be inspected without decryption.</p></div></div>
+
+      <p>Your function's execution role needs <code class="code">kms:Encrypt</code> and <code class="code">kms:Decrypt</code> permissions for the AWS KMS key used in the custom SerDer implementation.</p>
+     
+   
+    <h2 id="durable-cloudtrail-logging">CloudTrail logging</h2>
+
+    <p>Lambda logs the following durable execution operations as data events in AWS CloudTrail. You can use CloudTrail to audit when checkpoints are created, track execution state changes, and monitor access to and deletion of durable execution data.</p>
+
+    <p>Durable execution operations appear in CloudTrail logs with the following event names:</p>
+    <div class="itemizedlist">
+       
+       
+       
+       
+       
+       
+       
+    <ul class="itemizedlist"><li class="listitem"><p><code class="code">CheckpointDurableExecution</code> – Logged when a step completes and creates a checkpoint.</p></li><li class="listitem"><p><code class="code">GetDurableExecutionState</code> – Logged when Lambda retrieves execution state during replay.</p></li><li class="listitem"><p><code class="code">SendDurableExecutionCallbackSuccess</code>, <code class="code">SendDurableExecutionCallbackFailure</code>, and <code class="code">SendDurableExecutionCallbackHeartbeat</code> – Logged when an external system completes a callback or sends a heartbeat for it.</p></li><li class="listitem"><p><code class="code">StopDurableExecution</code> – Logged when a running execution is stopped.</p></li><li class="listitem"><p><code class="code">PauseDurableExecution</code> – Logged when you pause an execution.</p></li><li class="listitem"><p><code class="code">ResumeDurableExecution</code> – Logged when you resume a paused execution.</p></li><li class="listitem"><p><code class="code">DeleteDurableExecution</code> – Logged when you call <code class="code">DeleteDurableExecution</code>. Executions that Lambda removes when their retention period ends don't create a CloudTrail event.</p></li></ul></div>
+
+    <p><code class="code">GetDurableExecution</code>, <code class="code">GetDurableExecutionHistory</code>, and <code class="code">ListDurableExecutionsByFunction</code> are logged as management events.</p>
+
+    <p>To log only deletions, find out who deleted an execution, or get notified when someone does, see <a href="./durable-delete.html#durable-cloudtrail-audit-deletions">Audit execution deletions</a>.</p>
+
+    <p>To enable data event logging for durable functions, configure a CloudTrail trail to log Lambda data events. For more information, see <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html">Logging data events</a> in the CloudTrail User Guide.</p>
+
+    <p>The following example shows a CloudTrail log entry for a <code class="code">CheckpointDurableExecution</code> call that records a step. The durable execution SDK makes this call with the function's execution role, so <code class="code">userIdentity</code> shows that role and <code class="code">inScopeOf</code> shows the function. CloudTrail doesn't record step results. The <code class="code">payload</code> of each update and the <code class="code">result</code> of each step appear as <code class="code">HIDDEN_DUE_TO_SECURITY_REASONS</code>.</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "eventVersion": "1.11",
+  "userIdentity": <span>{</span>
+    "type": "AssumedRole",
+    "principalId": "A1B2C3D4E5F6G7EXAMPLE:my-function",
+    "arn": "arn:aws:sts::111122223333:assumed-role/MyExecutionRole/my-function",
+    "accountId": "111122223333",
+    "sessionContext": <span>{</span>
+      "sessionIssuer": <span>{</span>
+        "type": "Role",
+        "principalId": "A1B2C3D4E5F6G7EXAMPLE",
+        "arn": "arn:aws:iam::111122223333:role/MyExecutionRole",
+        "accountId": "111122223333",
+        "userName": "MyExecutionRole"
+      }
+    },
+    "inScopeOf": <span>{</span>
+      "issuerType": "AWS::Lambda::Function",
+      "credentialsIssuedTo": "arn:aws:lambda:<code class="replaceable">us-east-1</code>:111122223333:function:my-function"
+    }
+  },
+  "eventTime": "2026-11-18T21:48:18Z",
+  "eventSource": "lambda.amazonaws.com",
+  "eventName": "CheckpointDurableExecution",
+  "awsRegion": "<code class="replaceable">us-east-1</code>",
+  "sourceIPAddress": "192.0.2.1",
+  "requestParameters": <span>{</span>
+    "updates": [
+      <span>{</span>
+        "id": "a1b2c3d4EXAMPLE",
+        "type": "STEP",
+        "action": "SUCCEED",
+        "name": "process-order",
+        "subType": "Step",
+        "payload": "HIDDEN_DUE_TO_SECURITY_REASONS"
+      }
+    ],
+    "durableExecutionArn": "arn:aws:lambda:<code class="replaceable">us-east-1</code>:111122223333:function:my-function:$LATEST/durable-execution/my-execution/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111",
+    "clientToken": "a1b2c3d4-5678-90ab-cdef-EXAMPLE22222",
+    "checkpointToken": "AQIDAHhEXAMPLE"
+  },
+  "responseElements": <span>{</span>
+    "checkpointToken": "AQIDAHhEXAMPLE",
+    "newExecutionState": <span>{</span>
+      "operations": [
+        <span>{</span>
+          "id": "a1b2c3d4EXAMPLE",
+          "type": "STEP",
+          "name": "process-order",
+          "subType": "Step",
+          "status": "SUCCEEDED",
+          "stepDetails": <span>{</span>
+            "attempt": 1,
+            "result": "HIDDEN_DUE_TO_SECURITY_REASONS"
+          }
+        }
+      ]
+    }
+  },
+  "additionalEventData": <span>{</span>
+    "functionVersion": "arn:aws:lambda:<code class="replaceable">us-east-1</code>:111122223333:function:my-function:$LATEST"
+  },
+  "requestID": "a1b2c3d4-5678-90ab-cdef-EXAMPLE33333",
+  "eventID": "a1b2c3d4-5678-90ab-cdef-EXAMPLE44444",
+  "readOnly": false,
+  "resources": [
+    <span>{</span>
+      "accountId": "111122223333",
+      "type": "AWS::Lambda::Function",
+      "ARN": "arn:aws:lambda:<code class="replaceable">us-east-1</code>:111122223333:function:my-function"
+    }
+  ],
+  "eventType": "AwsApiCall",
+  "managementEvent": false,
+  "recipientAccountId": "111122223333",
+  "eventCategory": "Data"
+}</code></pre>
+   
+    <h2 id="durable-cross-account-access">Cross-account considerations</h2>
+
+    <p>If you invoke durable functions across AWS accounts, the calling account needs <code class="code">lambda:InvokeFunction</code> permission, but checkpoint operations always use the execution role in the function's account. The calling account cannot access checkpoint data or execution state directly.</p>
+
+    <p>This isolation ensures that checkpoint data remains secure within the function's account, even when invoked from external accounts.</p>
+   
+    <h2 id="durable-inherited-security">Inherited Lambda security features</h2>
+
+    <p>Durable functions inherit all security, governance, and compliance features from Lambda. These include VPC connectivity, environment variable encryption, dead letter queues, reserved concurrency, function URLs, code signing, and compliance certifications such as SOC, PCI DSS, and HIPAA.</p>
+
+    <p>For detailed information about Lambda security features, see <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-security.html">Security in AWS Lambda</a> in the Lambda Developer Guide. The only additional security considerations for durable functions are the IAM permissions documented in this guide.</p>
+  <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./durable-examples.html">Examples</div><div id="next" class="next-link" accesskey="n" href="./durable-encryption.html">Encrypting durable execution data</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-security.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-security.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

@@ -1,0 +1,21 @@
+{
+  "type": "custom",
+  "name": "run_sql_readonly",
+  "description": "Executa UMA consulta somente leitura (SELECT, WITH, SHOW ou DESCRIBE) no Databricks SQL e devolve colunas e linhas. Um statement, sem ';'. DDL/DML são recusados e o LIMIT é forçado pelo servidor.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string",
+        "description": "Um único statement SQL (Spark SQL), sem ponto e vírgula."
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Máximo de linhas (1 a 200). Padrão 100."
+      }
+    },
+    "required": [
+      "sql"
+    ]
+  }
+}

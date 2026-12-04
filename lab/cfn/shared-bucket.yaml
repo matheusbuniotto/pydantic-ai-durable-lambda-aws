@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: agent-paths lab - bucket do bundle de agentes (formato ant). Sem versionamento; outputs/ expira em 7 dias, agents/ nao expira.
+Parameters:
+  BucketName:
+    Type: String
+    Default: agent-paths-182313261298-use2
+Resources:
+  Bundle:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketName: !Ref BucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }   # SSE-S3, sem KMS CMK (sem custo)
+      LifecycleConfiguration:
+        Rules:
+          - Id: expira-outputs-em-7-dias       # SO outputs/: o bundle em agents/ nao pode expirar (a Lambda le dele)
+            Status: Enabled
+            Prefix: outputs/
+            ExpirationInDays: 7
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
+Outputs:
+  BucketName: { Value: !Ref Bundle }

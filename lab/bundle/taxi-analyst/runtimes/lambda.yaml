@@ -1,0 +1,39 @@
+# Mapa do agente neutro para Lambda durable + Pydantic AI (Caminho 2)
+region: us-east-2
+model_map:
+  test: test                                       # sem tokens: o handler roda o plano fixo abaixo com um FunctionModel determinístico
+  haiku-direct: anthropic:claude-haiku-5-5         # modelo real (API Anthropic, key em SSM); caminho pronto, desligado por padrão
+  haiku: bedrock:us.anthropic.claude-haiku-5-5     # BLOQUEADO hoje (cota Bedrock = 0)
+# Defaults não secretos da tool, aplicados POR AGENTE a cada execução (o que a Lambda definir no ambiente tem prioridade)
+tool_env_defaults:
+  DATABRICKS_ALLOWED_SCHEMAS: samples.nyctaxi
+  DATABRICKS_DENIED_COLUMNS: ""
+  DATABRICKS_MAX_LIMIT: "50"
+  DATABRICKS_WAIT_TIMEOUT_S: "45"
+test_mode:
+  report_name: Analise de corridas de taxi NYC
+  plan:                                            # SQLs agregados fixos do modo test (3 consultas)
+    - name: corridas_por_hora
+      title: Corridas e tarifa média por hora do dia (embarque)
+      limit: 24
+      sql: >-
+        SELECT hour(tpep_pickup_datetime) AS hora, count(*) AS corridas, round(avg(fare_amount), 2) AS tarifa_media
+        FROM samples.nyctaxi.trips GROUP BY 1 ORDER BY 1
+    - name: tarifa_por_faixa_distancia
+      title: Tarifa média por faixa de distância
+      limit: 10
+      sql: >-
+        SELECT CASE WHEN trip_distance < 1 THEN '1) <1 mi' WHEN trip_distance < 3 THEN '2) 1-3 mi'
+        WHEN trip_distance < 6 THEN '3) 3-6 mi' WHEN trip_distance < 10 THEN '4) 6-10 mi' ELSE '5) 10+ mi' END AS faixa,
+        count(*) AS corridas, round(avg(trip_distance), 2) AS dist_media_mi, round(avg(fare_amount), 2) AS tarifa_media,
+        round(percentile_approx(fare_amount, 0.5), 2) AS tarifa_mediana
+        FROM samples.nyctaxi.trips WHERE fare_amount > 0 GROUP BY 1 ORDER BY 1
+    - name: top_zonas_pickup
+      title: Top 10 CEPs de embarque por volume
+      limit: 10
+      sql: >-
+        SELECT pickup_zip, count(*) AS corridas, round(avg(fare_amount), 2) AS tarifa_media, round(avg(trip_distance), 2) AS dist_media_mi
+        FROM samples.nyctaxi.trips GROUP BY 1 ORDER BY corridas DESC
+durable:
+  execution_timeout_s: 900
+  retention_days: 1

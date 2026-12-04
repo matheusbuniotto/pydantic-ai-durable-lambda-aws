@@ -1,0 +1,8 @@
+Cross-region model inference tokens per minute for Anthropic Claude Opus 4.6 V1	0.0	True
+Global cross-region model inference requests per minute for Anthropic Claude Sonnet 4.6	0.0	True
+Cross-region model inference requests per minute for Anthropic Claude Haiku 4.5	0.0	True
+Cross-region model inference tokens per minute for Anthropic Claude Opus 4.7	0.0	True
+Global cross-region model inference tokens per minute for Anthropic Claude Fable 5.1	0.0	True
+Cross-region model inference tokens per minute for Anthropic Claude Sonnet 4.5 V1 1M Context Length	0.0	True
+Model invocation max tokens per day for Anthropic Claude Sonnet 4.5 V1 1M Context Length (doubled for cross-region calls)	0.0	False
+Model invocation max tokens per day for Anthropic Claude Opus 4.5 (doubled for cross-region calls)	0.0	False

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Supported runtimes for durable functions - AWS Lambda</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="durable-supported-runtimes" /><meta name="default_state" content="durable-supported-runtimes" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-supported-runtimes.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-supported-runtimes.md" title="Markdown version" /><meta name="description" content="Understand which Lambda runtimes support durable functions and how to use durable functions with container images." /><meta name="deployment_region" content="IAD" /><meta name="product" content="AWS Lambda" /><meta name="guide" content="Developer Guide" /><meta name="abstract" content="Lambda is a compute service that lets you run code without provisioning or managing servers." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-supported-runtimes.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-supported-runtimes.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-supported-runtimes.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-supported-runtimes.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-supported-runtimes.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-supported-runtimes.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-supported-runtimes.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-supported-runtimes.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-supported-runtimes.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-supported-runtimes.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-supported-runtimes.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-supported-runtimes.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-supported-runtimes.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-supported-runtimes.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-supported-runtimes.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-supported-runtimes.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-supported-runtimes.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-supported-runtimes.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-supported-runtimes.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/durable-supported-runtimes.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/lambda/latest/dg/durable-supported-runtimes.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-supported-runtimes.html" hreflang="x-default" /><meta name="feedback-item" content="Lambda" /><meta name="this_doc_product" content="AWS Lambda" /><meta name="this_doc_guide" content="Developer Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'lambda'}"></script><meta id="panorama-serviceSubSection" value="Developer Guide" /><meta id="panorama-serviceConsolePage" value="Supported runtimes for durable functions" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="durable-supported-runtimes.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Supported runtimes for durable functions - AWS Lambda</title><meta name="pdf" content="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-supported-runtimes" /><meta name="rss" content="lambda-updates.rss" /><meta name="forums" content="https://repost.aws/tags/TA5uNafDy2TpGNjidWLMSxDw" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-supported-runtimes.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-supported-runtimes.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-supported-runtimes.html" /><meta name="keywords" content="Lambda,AWS Lambda,serverless,serverless applications,cloud computing,compute,function,Event Function,High Availability,Lambda durable functions,stateful,long-running,workflows,checkpointing,SDK,DurableContext,operations,replay,runtimes,Node.js,Python,Java,C#,.NET,container images,SDK versions" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "AWS Lambda",
+        "item" : "https://docs.aws.amazon.com/lambda/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "Developer Guide",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "AWS Lambda Event Functions (formerly Lambda functions)",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/lambda-functions-chapter.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Lambda durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Durable execution SDK",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-sdk.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 7,
+        "name" : "Supported runtimes for durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-sdk.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-supported-runtimes" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/lambda/index.html">AWS Lambda</a><a href="welcome.html">Developer Guide</a></div><div id="page-toc-src"><a href="#durable-managed-runtimes">Lambda managed runtimes</a><a href="#durable-container-images">Container images</a><a href="#durable-runtime-considerations">Runtime considerations</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="durable-supported-runtimes">Supported runtimes for durable functions</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>Durable functions are available for selected managed runtimes and OCI container images for additional runtime version flexibility. You can create durable functions for Node.js, Python, Java, and C# (.NET) using managed runtimes directly in the console or programmatically through infrastructure-as-code.</p>
+    <h2 id="durable-managed-runtimes">Lambda managed runtimes</h2>
+
+    <p>The following managed runtimes support durable functions when you create functions in the Lambda console or using the AWS CLI with the <code class="code">--durable-config '<span>{</span>"ExecutionTimeout": 3600, "RetentionPeriodInDays": 7}'</code> parameter. For complete information about Lambda runtimes, see <a href="./lambda-runtimes.html">Lambda runtimes</a>.</p>
+
+    <div class="table-container"><div class="table-contents"><table id="d0e1"><thead>
+          <tr>
+            <th>Language</th>
+            <th>Runtime</th>
+          </tr>
+        </thead>
+          <tr>
+            <td tabindex="-1">Node.js</td>
+            <td tabindex="-1">nodejs22.x</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">Node.js</td>
+            <td tabindex="-1">nodejs24.x</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">Python</td>
+            <td tabindex="-1">python3.13</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">Python</td>
+            <td tabindex="-1">python3.14</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">Java</td>
+            <td tabindex="-1">java17</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">Java</td>
+            <td tabindex="-1">java21</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">Java</td>
+            <td tabindex="-1">java25</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">C# (.NET)</td>
+            <td tabindex="-1">dotnet8</td>
+          </tr>
+          <tr>
+            <td tabindex="-1">C# (.NET)</td>
+            <td tabindex="-1">dotnet10</td>
+          </tr>
+        </table></div></div>
+
+    <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p>Lambda Node.js and Python runtimes include the durable execution SDK for testing and development. However, we recommend including the SDK in your deployment package for production. This ensures version consistency and avoids potential runtime updates that might affect your function behavior. Because Java and C# (.NET) are compiled languages, Lambda Java and .NET runtimes do not include the durable execution SDK, so it must be included in your deployment package.</p></div></div>
+
+     
+      <h3 id="durable-runtime-nodejs">Node.js</h3>
+
+      <p>Install the SDK in your Node.js project:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+npm install @aws/durable-execution-sdk-js
+      </code></pre>
+
+      <p>The SDK supports JavaScript and TypeScript. For TypeScript projects, the SDK includes type definitions.</p>
+     
+
+     
+      <h3 id="durable-runtime-python">Python</h3>
+
+      <p>Install the SDK in your Python project:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+pip install aws-durable-execution-sdk-python
+      </code></pre>
+
+      <p>The Python SDK uses synchronous methods and doesn't require <code class="code">async/await</code>.</p>
+     
+
+     
+      <h3 id="durable-runtime-java">Java</h3>
+
+      <p>Add a dependency to <code class="code">pom.xml</code>:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+&lt;dependency&gt;
+    &lt;groupId&gt;software.amazon.lambda.durable&lt;/groupId&gt;
+    &lt;artifactId&gt;aws-durable-execution-sdk-java&lt;/artifactId&gt;
+    &lt;version&gt;VERSION&lt;/version&gt;
+&lt;/dependency&gt;
+      </code></pre>
+
+      <p>Install the SDK in your Java project:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+mvn install
+      </code></pre>
+
+      <p>The Java SDK provides both synchronous and asynchronous versions of each method.</p>
+     
+
+     
+      <h3 id="durable-runtime-dotnet">C# (.NET)</h3>
+
+      <p>Add the SDK to your .NET project:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+dotnet add package Amazon.Lambda.DurableExecution
+      </code></pre>
+
+      <p>The .NET SDK exposes durable operations through <code class="code">IDurableContext</code>. Your handler receives the durable execution service envelope and delegates to <code class="code">DurableFunction.WrapAsync</code>. Every operation body takes a <code class="code">CancellationToken</code>.</p>
+     
+   
+    <h2 id="durable-container-images">Container images</h2>
+
+    <p>You can use durable functions with container images to support additional runtime versions or custom runtime configurations. Container images let you use runtime versions not available as managed runtimes or customize your runtime environment.</p>
+
+    <p>To create a durable function using a container image:</p>
+
+    <div class="orderedlist">
+       
+       
+       
+       
+    <ol><li><p>Create a Dockerfile based on an Lambda base image</p></li><li><p>Install the durable execution SDK in your container</p></li><li><p>Build and push the container image to Amazon Elastic Container Registry</p></li><li><p>Create the Lambda function from the container image with durable execution enabled</p></li></ol></div>
+
+     
+      <h3 id="durable-container-python">Container example</h3>
+
+      <p>Create a Dockerfile:</p>
+
+      <awsdocs-tabs><dl style="display: none">
+          <dt>Python</dt><dd tab-id="python">
+              <p>Create a Dockerfile for Python 3.11:</p>
+
+              <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (dockerfile)--><code class="dockerfile ">
+FROM public.ecr.aws/lambda/python:3.11
+
+# Copy requirements file
+COPY requirements.txt $<span>{</span>LAMBDA_TASK_ROOT}/
+
+# Install dependencies including durable SDK
+RUN pip install -r requirements.txt
+
+# Copy function code
+COPY lambda_function.py $<span>{</span>LAMBDA_TASK_ROOT}/
+
+# Set the handler
+CMD [ "lambda_function.handler" ]
+              </code></pre>
+
+              <p>Create a <code class="code">requirements.txt</code> file:</p>
+
+              <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli ()--><code class="">
+aws-durable-execution-sdk-python
+              </code></pre>
+            </dd>
+          <dt>Java</dt><dd tab-id="java">
+              <p>Create a Dockerfile for Java 25:</p>
+
+              <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (dockerfile)--><code class="dockerfile ">
+FROM --platform=linux/amd64 public.ecr.aws/lambda/java:25
+
+# Install Maven
+RUN dnf install -y maven
+
+WORKDIR /var/task
+
+# Copy Maven configuration and source code
+COPY pom.xml .
+COPY src ./src
+
+# Build
+RUN mvn clean package -DskipTests
+
+# Move JAR to lib directory
+RUN mv target/*.jar lib/
+
+# Set the handler
+CMD ["src.path.to.lambdaFunction::handler"]
+              </code></pre>
+            </dd>
+      </dl></awsdocs-tabs>
+
+      <p>Build and push the image:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+# Build the image
+docker build -t my-durable-function .
+
+# Tag for ECR
+docker tag my-durable-function:latest 123456789012.dkr.ecr.us-east-1.amazonaws.com/my-durable-function:latest
+
+# Push to ECR
+docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/my-durable-function:latest
+      </code></pre>
+
+      <p>Create the function with durable execution enabled:</p>
+
+      <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">
+aws lambda create-function \
+  --function-name myDurableFunction \
+  --package-type Image \
+  --code ImageUri=123456789012.dkr.ecr.us-east-1.amazonaws.com/my-durable-function:latest \
+  --role arn:aws:iam::123456789012:role/lambda-execution-role \
+  --durable-config '<span>{</span>"ExecutionTimeout": 3600, "RetentionPeriodInDays": 7}'
+      </code></pre>
+     
+
+    <p>For more information about using container images with Lambda, see <a href="https://docs.aws.amazon.com/lambda/latest/dg/images-create.html">Creating Lambda container images</a> in the Lambda Developer Guide.</p>
+   
+    <h2 id="durable-runtime-considerations">Runtime considerations</h2>
+
+    <p><b>SDK version management:</b> To maintain full control over your dependencies and to avoid possible version misalignment issues, we recommend you add all of your function's dependencies to your deployment package, even if versions of them are included in the Lambda runtime by default. This includes the durable execution SDK. Lock the durable execution SDK to a major version in your dependency file. A new major version can introduce changes that may result in failures of in-flight executions. Use numbered versions or aliases for production durable functions rather than <code class="code">$LATEST</code> to ensure SDK version changes do not affect in-flight executions.</p>
+
+    <p><b>Runtime updates:</b> AWS updates managed runtimes to include security patches and bug fixes. These updates might include new SDK versions. To avoid unexpected behavior, include the SDK in your deployment package and test thoroughly before deploying to production.</p>
+
+    <p><b>Container image size:</b> Container images have a maximum uncompressed size of 10 GB. The durable execution SDK adds minimal size to your image. Optimize your container by using multi-stage builds and removing unnecessary dependencies.</p>
+
+    <p><b>Cold start performance:</b> Container images might have longer cold start times than managed runtimes. The durable execution SDK has minimal impact on cold start performance. Use provisioned concurrency if cold start latency is critical for your application.</p>
+  <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./durable-execution-sdk.html">Durable execution SDK</div><div id="next" class="next-link" accesskey="n" href="./durable-invoking.html">Invoking durable functions</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-supported-runtimes.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-supported-runtimes.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>

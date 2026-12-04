@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  agent-paths Lab 1 - IAM minimo do Claude Managed Agents (preview) no Bedrock, com tool runner self-hosted.
+  So IAM (custo zero). Sem ECR, sem AgentCore Runtime. Baseado no cma-account.yaml da AWS (bundle claude-managed-agents-tool-runner.zip).
+Resources:
+  SessionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ClaudeManagedAgentsSessionRole
+      MaxSessionDuration: 3600
+      Tags:
+        - { Key: ManagedAgentsExecutionRole, Value: enabled }   # obrigatorio: o servico so assume roles com esta tag
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: CmaForThisAccountsSessions
+            Effect: Allow
+            Principal: { Service: bedrock.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { "aws:SourceAccount": !Ref "AWS::AccountId" }
+              ArnLike:
+                "aws:SourceArn": !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*/anthropic-session/*"
+      Policies:
+        - PolicyName: cma-session
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: CallTheModel
+                Effect: Allow
+                Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-5-5"
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"
+                  - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/default"
+  SelfHostedRunnerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CmaSelfHostedToolRunnerRole
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root" }
+            Action: sts:AssumeRole
+            Condition:   # so o AccountFullAccessRole (que tem path /managed/) pode assumir
+              ArnLike: { "aws:PrincipalArn": !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/*AccountFullAccessRole" }
+      Policies:
+        - PolicyName: connect-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: bedrock:CreateAnthropicSessionConnection
+                Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*/anthropic-session/*"
+Outputs:
+  SessionRoleArn: { Value: !GetAtt SessionRole.Arn }
+  SelfHostedRunnerRoleArn: { Value: !GetAtt SelfHostedRunnerRole.Arn }

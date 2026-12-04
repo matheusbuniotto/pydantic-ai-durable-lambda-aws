@@ -1,0 +1,122 @@
+ Claude Managed Agents reference
+ Lookup tables for headers, event types, and limits.
+ Headers
+ Header
+ Value
+ anthropic-version 
+ 2023-06-01 . Required.
+ anthropic-beta 
+ managed-agents-2026-04-01 . Required.
+ anthropic-workspace-id 
+ Optional. The project, as an ID or ARN.
+ x-amz-role-arn 
+ Optional. On session create, a role override, the same as the role in the body's execution_identity (or role_arn ). Refused on session update. On other session routes, it must match the session's role.
+ x-amz-security-token 
+ The session token of your temporary credentials.
+ Common event types
+ Event
+ What it is
+ user.message , user.interrupt , user.tool_confirmation , user.custom_tool_result 
+ Events that you send. See Send events .
+ agent.message 
+ Text from the agent.
+ agent.thinking 
+ Marks that the agent reasoned before its next step, for models that reason. The reasoning text isn't shown.
+ agent.tool_use 
+ A built-in tool call.
+ user.tool_result 
+ A built-in tool call's result from your tool runner. The service writes one with is_error true when no tool runner takes the call within 120 seconds, or the tool runner is lost. You cannot send a user.tool_result yourself.
+ agent.tool_result 
+ A tool call's result that the service writes itself: every memory tool call's result, and a built-in tool call's result when the call is denied or interrupted. Match a result to its call by tool_use_id .
+ agent.mcp_tool_use , agent.mcp_tool_result 
+ A call to a tool on an MCP server, and its result.
+ agent.custom_tool_use 
+ A call to one of your custom tools.
+ session.status_running , session.status_idle 
+ A turn started or stopped.
+ session.status_terminated 
+ The session ended. A stream receives it as its last event when the session is archived.
+ session.deleted 
+ The session was deleted. A stream receives it as its last event.
+ session.error 
+ Something failed. The event says what.
+ span.model_request_end 
+ A model request finished, with its token usage.
+ Limits
+ These come from the API's validation. They are not account quotas. Account quotas, model capacity, and AgentCore's own quotas also apply. For request rates, see Rate limits .
+ Limit
+ Value
+ Request body
+ 2 MiB
+ Agent name
+ 256 characters
+ System prompt
+ 100,000 characters
+ Tools on an agent
+ 256
+ MCP servers on an agent
+ 20
+ Skills paths on an agent
+ 20
+ Skills listed in a session
+ 100
+ Skills entries across a session's agent and the agents its coordinator calls
+ 20, once repeats are removed
+ Agents a coordinator can call
+ 20, one level deep
+ Metadata
+ 16 pairs, keys up to 64 and values up to 512 characters
+ Session title
+ 500 characters
+ sandbox_path , s3_mount and s3_object resources on a session
+ 20 in all
+ An S3 object copied into a session
+ 100 MB, and 250 MB for a session's objects in all (1 MB is 1,000,000 bytes)
+ Memory stores on a session
+ 8
+ initial_events on a session create
+ 50
+ Events in one send
+ 1,000
+ Events per list page
+ 1 to 1,000. The default is 1,000.
+ Agents per list page
+ 1 to 100
+ One built-in tool call
+ 8 hours. A larger bash timeout_ms is lowered to 8 hours, and a call with no timeout_ms stops after 2 minutes.
+ A tool runner container on AgentCore Runtime
+ 8 hours from when it started, busy or not. A call still running then stops, and can run again from the start in a new container. See Add tools and skills .
+ Rate limits
+ Claude Managed Agents limits how many requests each AWS account can make per minute. Limits apply separately in each Region, and each group of operations below has its own limit, so heavy use of one doesn't slow down the others.
+ Operations
+ Requests per minute
+ Create a session ( POST /sessions )
+ 60
+ Send events to a session ( POST /sessions/ { id}/events )
+ 60
+ Interrupt a session, or delete one ( DELETE /sessions/ { id} )
+ 60
+ Other session writes: update, archive, archive a thread
+ 60
+ Session reads: get and list sessions, threads, and events
+ 600
+ Agent writes (create, update, archive)
+ 60
+ Agent reads (get, list)
+ 600
+ Memory store and memory writes
+ 60
+ Memory store and memory reads
+ 600
+ Project settings writes, such as the encryption configuration
+ 60
+ Project settings reads
+ 600
+ Tool runner connections to a session
+ 600
+ A batch of events that holds only interrupts counts toward the interrupt limit, not the send-events limit. That way you can always stop a running turn, even while you're sending messages at the limit.
+ When you exceed a limit
+ The request fails with HTTP 429, an error of type rate_limit_error , and a Retry-After: 1 header. Wait for the number of seconds in Retry-After , then retry. For automated clients, use exponential backoff with jitter. The Anthropic SDKs retry 429s for you.
+ Request a higher limit
+ If your workload needs more, open a case with AWS Support . Include your account ID, the Region, which operations you need raised, and the rate you need.
+ 

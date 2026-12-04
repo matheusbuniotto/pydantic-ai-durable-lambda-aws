@@ -1,0 +1,26 @@
+{
+  "type": "custom",
+  "name": "write_report_s3",
+  "description": "Grava o relatório final em Markdown (e opcionalmente dados em JSON) no S3, em um local fixo por execução. Chame UMA vez, no fim da análise.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Título curto do relatório."
+      },
+      "content_md": {
+        "type": "string",
+        "description": "Relatório em Markdown (até 200 KB)."
+      },
+      "data_json": {
+        "type": "string",
+        "description": "Opcional: dados de apoio como texto JSON válido (até 500 KB)."
+      }
+    },
+    "required": [
+      "name",
+      "content_md"
+    ]
+  }
+}
