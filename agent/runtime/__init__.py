@@ -1,0 +1,1 @@
+"""Execução do agente (registry em memória, build, run durável)."""
