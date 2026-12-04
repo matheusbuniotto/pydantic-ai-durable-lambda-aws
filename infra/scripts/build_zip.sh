@@ -29,4 +29,4 @@ find "$OUT/pkg/bundles" -name "__pycache__" -type d -prune -exec rm -rf {} +
 python3 -c "import shutil; shutil.make_archive('${OUT}/agent', 'zip', '${OUT}/pkg')"
 ls -la "$OUT/agent.zip"
 du -sh "$OUT/pkg" "$OUT/agent.zip"
-echo "Lambda handler: agent.handlers.runner.handler"
+echo "Lambda handler: agent.handlers.lambda_handler.handler"

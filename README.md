@@ -12,7 +12,7 @@ pytest
 cd infra/scripts && ./build_zip.sh   # gera infra/build/agent.zip
 ```
 
-- **Handler Lambda:** `agent.handlers.runner.handler` (ver `docs/LAB-PLAN.md`).
+- **Handler Lambda:** `agent.handlers.lambda_handler.handler` (ver `docs/LAB-PLAN.md`).
 - **Viewer:** `agent-trace` ou `python -m ui.agent_trace`.
 
 Documentação: `docs/DESIGN.md`, `docs/LAB-PLAN.md`, `docs/agent-runtime.md`, `docs/viewer.md`.

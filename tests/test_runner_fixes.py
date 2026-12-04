@@ -12,7 +12,7 @@ from pydantic_ai_harness.guardrails import ToolCallInfo
 import agent.bundle as bundle_mod
 from agent.bundle import load_bundle
 from agent.context import bind_session, session
-from agent.handlers import runner as handler_mod
+from agent.handlers import lambda_handler as handler_mod
 from agent.permissions import (
     MEMORY_MUTATION_TOOLS,
     RUNTIME_CAPABILITY_TOOLS,

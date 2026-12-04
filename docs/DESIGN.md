@@ -430,7 +430,7 @@ aws iam put-role-policy --role-name agentpaths-durable-role --policy-name least-
 aws logs create-log-group --log-group-name /aws/lambda/agentpaths-durable --region $R --tags owner=matheus,lab=agent-paths,project=aws-agent-paths
 aws logs put-retention-policy --log-group-name /aws/lambda/agentpaths-durable --retention-in-days 1 --region $R
 aws lambda create-function --function-name agentpaths-durable --runtime python3.13 --architectures arm64 \
-  --handler agent.handlers.runner.handler --role arn:aws:iam::$ACC:role/agentpaths-durable-role --zip-file fileb://agent.zip \
+  --handler agent.handlers.lambda_handler.handler --role arn:aws:iam::$ACC:role/agentpaths-durable-role --zip-file fileb://agent.zip \
   --timeout 300 --memory-size 1024 --durable-config '{"ExecutionTimeout":3600,"RetentionPeriodInDays":1}' \
   --tags $TAGS --region $R
 aws lambda publish-version --function-name agentpaths-durable --region $R
