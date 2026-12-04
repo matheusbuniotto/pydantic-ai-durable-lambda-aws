@@ -11,7 +11,7 @@ from agentpaths.runner import (
     AgentRegistry,
     build_run_result,
     default_prompt,
-    run_timeout_seconds,
+    effective_run_timeout_s,
     usage_limits_from_manifest,
 )
 from agentpaths.secrets import load_provider_keys_from_ssm
@@ -46,10 +46,15 @@ async def handler(event: dict[str, Any], context: DurableContext) -> dict[str, A
     cached = _REGISTRY.resolve(name)
     exec_name = execution_name(context)
     bind_session(event=event, agent_name=name, execution_name=exec_name, tool_env=cached.tool_env)
+    remaining = (
+        context.get_remaining_time_in_millis()
+        if hasattr(context, "get_remaining_time_in_millis")
+        else None
+    )
     return await build_run_result(
         cached=cached,
         prompt=default_prompt(name, event),
         execution=exec_name,
         usage_limits=usage_limits_from_manifest(cached.bundle),
-        timeout_s=run_timeout_seconds(cached.bundle),
+        timeout_s=effective_run_timeout_s(cached.bundle, remaining_time_in_millis=remaining),
     )

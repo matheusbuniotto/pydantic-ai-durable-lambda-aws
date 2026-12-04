@@ -144,11 +144,33 @@ def usage_limits_from_manifest(bundle: AgentBundle) -> UsageLimits | None:
     return UsageLimits(**kwargs) if kwargs else None
 
 
+_LAMBDA_RUN_MARGIN_S = 15
+
+
 def run_timeout_seconds(bundle: AgentBundle) -> int | None:
     lim = bundle.runtime.durable.get("execution_timeout_s")
     if lim is None:
         return None
     return int(lim)
+
+
+def effective_run_timeout_s(
+    bundle: AgentBundle,
+    *,
+    remaining_time_in_millis: int | None,
+) -> float | None:
+    """Timeout do agent.run: min(bundle, tempo restante da Lambda menos margem)."""
+    cap = run_timeout_seconds(bundle)
+    if remaining_time_in_millis is None:
+        return float(cap) if cap is not None else None
+    lambda_budget = max(0.0, remaining_time_in_millis / 1000.0 - _LAMBDA_RUN_MARGIN_S)
+    if cap is not None:
+        effective = min(float(cap), lambda_budget)
+    else:
+        effective = lambda_budget
+    if effective <= 0:
+        return None
+    return effective
 
 
 @dataclass(frozen=True)
@@ -219,7 +241,7 @@ async def build_run_result(
     prompt: str,
     execution: str,
     usage_limits: UsageLimits | None,
-    timeout_s: int | None,
+    timeout_s: float | None,
 ) -> dict[str, Any]:
     session().sql_calls = 0
     os.environ.update(cached.tool_env)

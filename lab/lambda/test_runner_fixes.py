@@ -21,6 +21,9 @@ from agentpaths.permissions import (
 )
 import handler
 
+from agentpaths.bundle import load_bundle
+from agentpaths.runner import effective_run_timeout_s
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "bundle"
 ok = fail = 0
 
@@ -89,10 +92,21 @@ def test_block_disallowed_tool() -> None:
     check("bloqueia tool fora da allowlist", result.action == "block")
 
 
+def test_effective_run_timeout_uses_lambda_remaining() -> None:
+    b = load_bundle(ROOT / "databricks-analyst")
+    t = effective_run_timeout_s(b, remaining_time_in_millis=120_000)
+    check("min(900, 120s-15s) = 105", t == 105.0)
+    t2 = effective_run_timeout_s(b, remaining_time_in_millis=30_000)
+    check("min(900, 30s-15s) = 15", t2 == 15.0)
+    t3 = effective_run_timeout_s(b, remaining_time_in_millis=None)
+    check("sem Lambda usa bundle 900", t3 == 900.0)
+
+
 if __name__ == "__main__":
     test_prepare_tools_exposes_memory_and_skills()
     test_sql_call_limit_guardrail()
     test_bundle_cached_per_container()
     test_block_disallowed_tool()
+    test_effective_run_timeout_uses_lambda_remaining()
     print(f"\n{ok} ok, {fail} falhas")
     sys.exit(1 if fail else 0)

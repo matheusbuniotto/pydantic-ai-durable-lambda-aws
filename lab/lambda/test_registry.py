@@ -79,6 +79,48 @@ def test_http_allowlist() -> None:
     os.environ.pop("AGENTPATHS_HTTP_ALLOWED_HOSTS", None)
 
 
+def test_http_literal_ip_rejected() -> None:
+    os.environ["AGENTPATHS_HTTP_ALLOWED_HOSTS"] = "127.0.0.1"
+    r = http_mod.http_get("http://127.0.0.1/")
+    check("IP literal REJECTED", r.get("state") == "REJECTED" and "literal" in (r.get("error") or "").lower())
+    os.environ.pop("AGENTPATHS_HTTP_ALLOWED_HOSTS", None)
+
+
+def test_http_loopback_dns_rejected() -> None:
+    import socket
+    from unittest.mock import patch
+
+    os.environ["AGENTPATHS_HTTP_ALLOWED_HOSTS"] = "example.com"
+
+    def fake_gai(*_a: object, **_k: object) -> list[tuple]:
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 443))]
+
+    with patch("agentpaths.toolsets_impl.http_get.socket.getaddrinfo", fake_gai):
+        r = http_mod.http_get("https://example.com/page")
+    check("resolve 127.0.0.1 REJECTED", r.get("state") == "REJECTED")
+    os.environ.pop("AGENTPATHS_HTTP_ALLOWED_HOSTS", None)
+
+
+def test_http_redirect_failed() -> None:
+    import socket
+    import urllib.error
+    from unittest.mock import patch
+
+    os.environ["AGENTPATHS_HTTP_ALLOWED_HOSTS"] = "example.com"
+
+    def fake_gai(*_a: object, **_k: object) -> list[tuple]:
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
+
+    def fake_open(req: object, timeout: float = 20) -> object:
+        raise urllib.error.HTTPError("https://example.com/", 302, "Found", hdrs=None, fp=None)
+
+    with patch("agentpaths.toolsets_impl.http_get.socket.getaddrinfo", fake_gai):
+        with patch("agentpaths.toolsets_impl.http_get._open_get", fake_open):
+            r = http_mod.http_get("https://example.com/")
+    check("redirect HTTP 3xx FAILED", r.get("state") == "FAILED" and r.get("error") == "HTTP 3xx")
+    os.environ.pop("AGENTPATHS_HTTP_ALLOWED_HOSTS", None)
+
+
 def test_registry_has_entries() -> None:
     check("registry expõe databricks.sql_readonly", "databricks.sql_readonly" in TOOLSET_REGISTRY)
     check("registry expõe http.get", "http.get" in TOOLSET_REGISTRY)
@@ -91,5 +133,8 @@ if __name__ == "__main__":
     test_unknown_toolset()
     test_web_without_databricks()
     test_http_allowlist()
+    test_http_literal_ip_rejected()
+    test_http_loopback_dns_rejected()
+    test_http_redirect_failed()
     print(f"\n{ok} ok, {fail} falhas")
     sys.exit(1 if fail else 0)
