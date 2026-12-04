@@ -1,0 +1,87 @@
+{
+ "tables": {
+  "state": "SUCCEEDED",
+  "columns": [
+   "database",
+   "tableName",
+   "isTemporary"
+  ],
+  "rows": [
+   [
+    "nyctaxi",
+    "trips",
+    "false"
+   ]
+  ],
+  "row_count": 1,
+  "truncated": false,
+  "redacted_columns": []
+ },
+ "describe": {
+  "state": "SUCCEEDED",
+  "columns": [
+   "col_name",
+   "data_type",
+   "comment"
+  ],
+  "rows": [
+   [
+    "tpep_pickup_datetime",
+    "timestamp",
+    null
+   ],
+   [
+    "tpep_dropoff_datetime",
+    "timestamp",
+    null
+   ],
+   [
+    "trip_distance",
+    "double",
+    null
+   ],
+   [
+    "fare_amount",
+    "double",
+    null
+   ],
+   [
+    "pickup_zip",
+    "int",
+    null
+   ],
+   [
+    "dropoff_zip",
+    "int",
+    null
+   ]
+  ],
+  "row_count": 6,
+  "truncated": false,
+  "redacted_columns": []
+ },
+ "stats": {
+  "state": "SUCCEEDED",
+  "columns": [
+   "n",
+   "ini",
+   "fim",
+   "zips_pickup",
+   "tarifa_media",
+   "dist_media"
+  ],
+  "rows": [
+   [
+    "21932",
+    "2016-01-01T00:04:30.000Z",
+    "2016-02-29T23:51:20.000Z",
+    "128",
+    "12.35",
+    "2.85"
+   ]
+  ],
+  "row_count": 1,
+  "truncated": false,
+  "redacted_columns": []
+ }
+}

@@ -1,0 +1,8 @@
+# Mapa do agente neutro para o Claude Managed Agents no Bedrock (Caminho 1)
+region: us-east-2
+model_map:
+  haiku: us.anthropic.claude-haiku-5-5     # perfil ACTIVE em us-east-2 (list-inference-profiles, 03/12/2026)
+  sonnet: us.anthropic.claude-sonnet-5-5
+environment: self-hosted                   # sessão usa <project_arn>/anthropic-self-hosted
+skills_path_in_runner: /opt/skills         # onde o tool runner vê skills/ (sandbox_path)
+permission_policy: always_allow            # o runner roda dentro do bubblewrap

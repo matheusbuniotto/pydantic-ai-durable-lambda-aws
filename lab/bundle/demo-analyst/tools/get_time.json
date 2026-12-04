@@ -1,0 +1,15 @@
+{
+  "type": "custom",
+  "name": "get_time",
+  "description": "Retorna a data e hora atuais em UTC e em America/Sao_Paulo. Use sempre que precisar saber que horas são.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "timezone": {
+        "type": "string",
+        "description": "Fuso IANA opcional, por exemplo America/Sao_Paulo. Padrão: UTC."
+      }
+    },
+    "required": []
+  }
+}

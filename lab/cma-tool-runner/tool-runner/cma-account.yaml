@@ -1,0 +1,370 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Prepares an AWS account for Claude Managed Agents on Amazon Bedrock: the session role, the
+  tool runner's ECR repository and AgentCore Runtime, a policy for callers, and an optional role
+  for self-hosted tool runners.
+
+# Deploy it twice. The first deploy, with ImageUri empty, creates the roles and the repository.
+# Push the tool runner image to the repository, then deploy again with ImageUri set, which
+# creates the runtime. The account setup instructions walk through both.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: Claude Managed Agents service }
+        Parameters: [SessionRoleName]
+      - Label: { default: Tool runner }
+        Parameters: [ImageUri, RepositoryName, RuntimeName, PlatformVersion]
+      - Label: { default: Optional }
+        Parameters: [GatewayArn, CreateSelfHostedRole, S3Bucket, S3SessionsFolder, S3SkillsFolder]
+
+Parameters:
+  SessionRoleName:
+    Type: String
+    Default: ClaudeManagedAgentsSessionRole
+    Description: The session role's name.
+  ImageUri:
+    Type: String
+    Default: ""
+    Description: >
+      The tool runner image in the repository this stack creates, such as
+      111122223333.dkr.ecr.us-east-2.amazonaws.com/cma-tool-runner:v1. Leave empty on the first
+      deploy. The runtime is created once this is set.
+  RepositoryName:
+    Type: String
+    Default: cma-tool-runner
+  RuntimeName:
+    Type: String
+    Default: cma_tool_runner
+    AllowedPattern: "^[a-zA-Z][a-zA-Z0-9_]{0,47}$"
+    Description: Letters, digits, and underscores. Session role permissions are scoped to it.
+  PlatformVersion:
+    Type: String
+    Default: V2
+    Description: >
+      V2 restores each session's container from a snapshot, so a session's first tool call
+      starts sooner. A V2 runtime takes a few minutes to become ready.
+  GatewayArn:
+    Type: String
+    Default: ""
+    Description: >
+      An AgentCore Gateway your agents call as an MCP server. Leave empty if they call none.
+  CreateSelfHostedRole:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: >
+      Create CmaSelfHostedToolRunnerRole, a role whose only permission is to connect a tool
+      runner on your own machines to a session. See the self-hosted tool runner instructions.
+  S3Bucket:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"
+    Description: >
+      A general purpose bucket in this account whose folders sessions mount. Set, the tool
+      runner role may list, read, and write only each session's own folder,
+      S3SessionsFolder/<session ID>/, and list and read S3SkillsFolder/. Needs platform version
+      V2. Leave empty to give the role no S3 access.
+  S3SessionsFolder:
+    Type: String
+    Default: outputs
+    AllowedPattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}(/[A-Za-z0-9][A-Za-z0-9._-]{0,254})*$"
+    Description: The folder of S3Bucket that holds one folder for each session, named for its ID.
+  S3SkillsFolder:
+    Type: String
+    Default: skills
+    AllowedPattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,254}(/[A-Za-z0-9][A-Za-z0-9._-]{0,254})*$"
+    Description: The folder of S3Bucket that holds skills, which sessions may read and never write.
+
+Conditions:
+  HasImage: !Not [!Equals [!Ref ImageUri, ""]]
+  HasGateway: !Not [!Equals [!Ref GatewayArn, ""]]
+  WantsSelfHostedRole: !Equals [!Ref CreateSelfHostedRole, "true"]
+  HasS3Bucket: !Not [!Equals [!Ref S3Bucket, ""]]
+
+Resources:
+  # The role a session runs as. The service assumes it to call your AgentCore Runtime and the
+  # model. Give it to your agents as their execution_identity role; their sessions run as it.
+  SessionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref SessionRoleName
+      MaxSessionDuration: 3600
+      # Every session role carries this tag. The service assumes only roles that have it.
+      Tags: [{ Key: ManagedAgentsExecutionRole, Value: enabled }]
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # Only for sessions in this account. The service sends these source keys on its
+          # assume, and a request without them is refused.
+          - Sid: CmaForThisAccountsSessions
+            Effect: Allow
+            Principal: { Service: bedrock.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnLike:
+                aws:SourceArn: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*/anthropic-session/*"
+      Policies:
+        - PolicyName: cma-session
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: CallTheModel
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*.anthropic.*"
+                  # The inference profile sends a call to the model in any of its Regions.
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/anthropic.*"
+                  # Bedrock also checks each model call against the session's project. This allows
+                  # sessions in every project. To allow only some, list their ARNs and keep
+                  # project/default.
+                  - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*"
+              - Sid: RunTheToolRunner
+                Effect: Allow
+                Action:
+                  - bedrock-agentcore:InvokeAgentRuntime
+                  - bedrock-agentcore:StopRuntimeSession
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:runtime/${RuntimeName}-*"
+                  - !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:runtime/${RuntimeName}-*/runtime-endpoint/*"
+              - !If
+                - HasGateway
+                - Sid: CallTheGatewaysTools
+                  Effect: Allow
+                  Action: bedrock-agentcore:InvokeGateway
+                  Resource: !Ref GatewayArn
+                - !Ref AWS::NoValue
+              # Only with S3Bucket. The service reads the runtime's platform version when a session
+              # with S3 folders or files is created, and refuses the session there if it is V1.
+              - !If
+                - HasS3Bucket
+                - Sid: ReadTheToolRunnersPlatformVersion
+                  Effect: Allow
+                  Action: bedrock-agentcore:GetAgentRuntime
+                  Resource: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:runtime/${RuntimeName}-*"
+                - !Ref AWS::NoValue
+
+  # The role the tool runner's container runs as. Every command a model runs in the container
+  # can use these permissions, so add nothing your agents' commands should not have.
+  RuntimeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CmaToolRunnerRuntimeRole
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: bedrock-agentcore.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnLike:
+                aws:SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:*"
+      Policies:
+        - PolicyName: runtime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [ecr:BatchGetImage, ecr:GetDownloadUrlForLayer]
+                Resource: !GetAtt Repository.Arn
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                  - logs:DescribeLogStreams
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/bedrock-agentcore/runtimes/*"
+              - Effect: Allow
+                Action: logs:DescribeLogGroups
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - bedrock-agentcore:GetWorkloadAccessToken
+                  - bedrock-agentcore:GetWorkloadAccessTokenForJWT
+                Resource: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:workload-identity-directory/default*"
+              # The tool runner's connection to the service. The service refuses a connection
+              # without it.
+              - Effect: Allow
+                Action: bedrock:CreateAnthropicSessionConnection
+                Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*/anthropic-session/*"
+        # Only with S3Bucket. The tool runner mounts a session's S3 folders and copies its S3 files
+        # as this role, and every session on the runtime shares it, so this policy is what keeps
+        # each session to its own folder. On platform version V2, AgentCore sets
+        # aws:AgentCoreRuntimeSourceSid to the session's ID, the same ID {session_id} names.
+        - !If
+          - HasS3Bucket
+          - PolicyName: s3-session-folders
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Sid: ListEachSessionsOwnFolder
+                  Effect: Allow
+                  Action: s3:ListBucket
+                  Resource: !Sub "arn:${AWS::Partition}:s3:::${S3Bucket}"
+                  Condition:
+                    StringLike:
+                      s3:prefix:
+                        - !Sub "${S3SessionsFolder}/${!aws:AgentCoreRuntimeSourceSid}/*"
+                        - !Sub "${S3SessionsFolder}/${!aws:AgentCoreRuntimeSourceSid}"
+                - Sid: ReadAndWriteEachSessionsOwnFolder
+                  Effect: Allow
+                  Action:
+                    - s3:GetObject
+                    - s3:PutObject
+                    - s3:DeleteObject
+                    - s3:AbortMultipartUpload
+                  Resource: !Sub "arn:${AWS::Partition}:s3:::${S3Bucket}/${S3SessionsFolder}/${!aws:AgentCoreRuntimeSourceSid}/*"
+                # Read only, so no session can change a skill.
+                - Sid: ListTheSkills
+                  Effect: Allow
+                  Action: s3:ListBucket
+                  Resource: !Sub "arn:${AWS::Partition}:s3:::${S3Bucket}"
+                  Condition:
+                    StringLike:
+                      s3:prefix:
+                        - !Sub "${S3SkillsFolder}/*"
+                        - !Ref S3SkillsFolder
+                - Sid: ReadTheSkills
+                  Effect: Allow
+                  Action: s3:GetObject
+                  Resource: !Sub "arn:${AWS::Partition}:s3:::${S3Bucket}/${S3SkillsFolder}/*"
+          - !Ref AWS::NoValue
+
+  Repository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Ref RepositoryName
+      ImageScanningConfiguration: { ScanOnPush: true }
+
+  Runtime:
+    Type: AWS::BedrockAgentCore::Runtime
+    Condition: HasImage
+    Properties:
+      AgentRuntimeName: !Ref RuntimeName
+      Description: Claude Managed Agents tool runner
+      AgentRuntimeArtifact:
+        ContainerConfiguration: { ContainerUri: !Ref ImageUri }
+      RoleArn: !GetAtt RuntimeRole.Arn
+      # PUBLIC, because the tool runner connects out to the service's public endpoint.
+      NetworkConfiguration: { NetworkMode: PUBLIC }
+      ProtocolConfiguration: HTTP
+      # AgentCore stops a session's container after 15 idle minutes. The service starts a new
+      # one on the session's next turn.
+      LifecycleConfiguration: { IdleRuntimeSessionTimeout: 900 }
+      PlatformVersion: !Ref PlatformVersion
+
+  # Attach this to the roles your applications use to call Claude Managed Agents.
+  CallerPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: ClaudeManagedAgentsCaller
+      Description: Calls every Claude Managed Agents API and passes the session role.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ClaudeManagedAgents
+            Effect: Allow
+            Action: bedrock:*Anthropic*
+            Resource:
+              - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*"
+          # Only a tool runner needs to connect to a session, and an application role that could
+          # would receive a session's tool calls in place of its tool runner.
+          - Sid: NotAToolRunner
+            Effect: Deny
+            Action: bedrock:CreateAnthropicSessionConnection
+            Resource: "*"
+          # Creating or updating an agent also checks the action on its model's inference profile,
+          # on each AgentCore gateway it names and on each S3 folder of its s3_mount skills.
+          - Sid: GiveAgentsModelsAndGateways
+            Effect: Allow
+            Action:
+              - bedrock:CreateAnthropicAgent
+              - bedrock:UpdateAnthropicAgent
+            Resource:
+              - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*.anthropic.*"
+              - !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:gateway/*"
+              - !Sub "arn:${AWS::Partition}:s3:::*"
+          # A session that overrides its agent's mcp_servers or s3_mount skills, or an update that
+          # sets mcp_servers, checks the action on each gateway and S3 folder it names.
+          - Sid: OverrideTheSessionServersAndSkills
+            Effect: Allow
+            Action: bedrock:CreateAnthropicSession
+            Resource:
+              - !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:gateway/*"
+              - !Sub "arn:${AWS::Partition}:s3:::*"
+          - Sid: PatchTheSessionServers
+            Effect: Allow
+            Action: bedrock:UpdateAnthropicSession
+            Resource: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:gateway/*"
+          # Creating a session also checks CreateSession on the AgentCore runtime it uses.
+          - Sid: StartSessionsOnYourRuntimes
+            Effect: Allow
+            Action: bedrock:CreateAnthropicSession
+            Resource: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:runtime/*"
+          # A session that overrides its agent's model also checks CreateSession on that model's
+          # inference profile. Name profiles instead of `*` to limit which models may be chosen.
+          - Sid: OverrideTheSessionModel
+            Effect: Allow
+            Action: bedrock:CreateAnthropicSession
+            Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*"
+          # Creating an agent or setting its role passes the role for the agent, and a session
+          # create that names a role passes it for the new session.
+          - Sid: PassTheSessionRole
+            Effect: Allow
+            Action: iam:PassRole
+            Resource: !GetAtt SessionRole.Arn
+            Condition:
+              StringEquals: { iam:PassedToService: bedrock.amazonaws.com }
+              ArnLike:
+                iam:AssociatedResourceArn:
+                  - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*/anthropic-agent/*"
+                  - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*/anthropic-session/*"
+
+  # A self-hosted tool runner signs its connection with these credentials, and every command a
+  # model runs on that machine can read them. So this role may connect a tool runner and do
+  # nothing else. Anyone in this account allowed sts:AssumeRole on it can assume it.
+  SelfHostedRole:
+    Type: AWS::IAM::Role
+    Condition: WantsSelfHostedRole
+    Properties:
+      RoleName: CmaSelfHostedToolRunnerRole
+      MaxSessionDuration: 43200
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root" }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: connect
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: bedrock:CreateAnthropicSessionConnection
+                Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:project/*/anthropic-session/*"
+
+Outputs:
+  SessionRoleArn:
+    Value: !GetAtt SessionRole.Arn
+  RuntimeRoleArn:
+    Value: !GetAtt RuntimeRole.Arn
+  RepositoryUri:
+    Value: !GetAtt Repository.RepositoryUri
+  RuntimeArn:
+    Condition: HasImage
+    Description: The environment_id for sessions whose tools run on AgentCore.
+    Value: !GetAtt Runtime.AgentRuntimeArn
+  CallerPolicyArn:
+    Value: !Ref CallerPolicy
+  SelfHostedRoleArn:
+    Condition: WantsSelfHostedRole
+    Value: !GetAtt SelfHostedRole.Arn

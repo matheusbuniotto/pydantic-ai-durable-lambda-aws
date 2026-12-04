@@ -1,0 +1,11 @@
+build/
+bin/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+lab/.venv/
+viewer/out/
+*.zip
+.env
+.env.*

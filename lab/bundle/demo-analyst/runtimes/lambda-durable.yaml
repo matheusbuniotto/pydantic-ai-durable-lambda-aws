@@ -1,0 +1,10 @@
+# Mapa do agente neutro para Lambda durable + Pydantic AI (Caminho 2)
+region: us-east-2
+model_map:
+  test: test                                       # TestModel do Pydantic AI, sem tokens
+  haiku: bedrock:us.anthropic.claude-haiku-5-5     # opcional, gasta tokens; BLOQUEADO hoje (cota Bedrock aplicada = 0)
+  haiku-direct: anthropic:claude-haiku-5-5         # opcional, API da Anthropic direta (key em SSM); gasto fora da AWS
+  openrouter: openrouter:anthropic/claude-haiku-4.5  # opcional; OPENROUTER_SSM_PARAM + pydantic-ai-slim[openai]
+durable:
+  execution_timeout_s: 3600
+  retention_days: 1

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><title>Deploy and invoke Lambda durable functions with the AWS CLI - AWS Lambda</title><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="assets_root" content="/assets" /><meta name="target_state" content="durable-getting-started-cli" /><meta name="default_state" content="durable-getting-started-cli" /><link rel="icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="shortcut icon" type="image/ico" href="/assets/images/favicon.ico" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started-cli.html" /><link rel="alternate" type="text/markdown" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started-cli.md" title="Markdown version" /><meta name="description" content="Create, deploy, and invoke durable functions using AWS CLI commands." /><meta name="deployment_region" content="IAD" /><meta name="product" content="AWS Lambda" /><meta name="guide" content="Developer Guide" /><meta name="abstract" content="Lambda is a compute service that lets you run code without provisioning or managing servers." /><meta name="guide-locale" content="en_us" /><meta name="tocs" content="toc-contents.json" /><link rel="canonical" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started-cli.html" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-getting-started-cli.html" hreflang="id-id" /><link rel="alternate" href="https://docs.aws.amazon.com/id_id/lambda/latest/dg/durable-getting-started-cli.html" hreflang="id" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-getting-started-cli.html" hreflang="de-de" /><link rel="alternate" href="https://docs.aws.amazon.com/de_de/lambda/latest/dg/durable-getting-started-cli.html" hreflang="de" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started-cli.html" hreflang="en-us" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started-cli.html" hreflang="en" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-getting-started-cli.html" hreflang="es-es" /><link rel="alternate" href="https://docs.aws.amazon.com/es_es/lambda/latest/dg/durable-getting-started-cli.html" hreflang="es" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-getting-started-cli.html" hreflang="fr-fr" /><link rel="alternate" href="https://docs.aws.amazon.com/fr_fr/lambda/latest/dg/durable-getting-started-cli.html" hreflang="fr" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-getting-started-cli.html" hreflang="it-it" /><link rel="alternate" href="https://docs.aws.amazon.com/it_it/lambda/latest/dg/durable-getting-started-cli.html" hreflang="it" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-getting-started-cli.html" hreflang="ja-jp" /><link rel="alternate" href="https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/durable-getting-started-cli.html" hreflang="ja" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-getting-started-cli.html" hreflang="ko-kr" /><link rel="alternate" href="https://docs.aws.amazon.com/ko_kr/lambda/latest/dg/durable-getting-started-cli.html" hreflang="ko" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-getting-started-cli.html" hreflang="pt-br" /><link rel="alternate" href="https://docs.aws.amazon.com/pt_br/lambda/latest/dg/durable-getting-started-cli.html" hreflang="pt" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_cn/lambda/latest/dg/durable-getting-started-cli.html" hreflang="zh-cn" /><link rel="alternate" href="https://docs.aws.amazon.com/zh_tw/lambda/latest/dg/durable-getting-started-cli.html" hreflang="zh-tw" /><link rel="alternate" href="https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started-cli.html" hreflang="x-default" /><meta name="feedback-item" content="Lambda" /><meta name="this_doc_product" content="AWS Lambda" /><meta name="this_doc_guide" content="Developer Guide" /><head xmlns="http://www.w3.org/1999/xhtml"> <script defer="" src="/assets/r/awsdocs-doc-page.2.0.0.js"></script><link href="/assets/r/awsdocs-doc-page.2.0.0.css" rel="stylesheet"/></head>
+<script defer="" id="awsc-panorama-bundle" type="text/javascript" src="https://prod.pa.cdn.uis.awsstatic.com/panorama-nav-init.js" data-config="{'appEntity':'aws-documentation','region':'us-east-1','service':'lambda'}"></script><meta id="panorama-serviceSubSection" value="Developer Guide" /><meta id="panorama-serviceConsolePage" value="Deploy and invoke Lambda durable functions with the AWS CLI" /></head><body class="awsdocs awsui"><div class="awsdocs-container"><p><a href="durable-getting-started-cli.md">View a markdown version of this page</a></p><awsdocs-header></awsdocs-header><awsui-app-layout id="app-layout" class="awsui-util-no-gutters" ng-controller="ContentController as $ctrl" header-selector="awsdocs-header" navigation-hide="false" navigation-width="$ctrl.navWidth" navigation-open="$ctrl.navOpen" navigation-change="$ctrl.onNavChange($event)" tools-hide="$ctrl.hideTools" tools-width="$ctrl.toolsWidth" tools-open="$ctrl.toolsOpen" tools-change="$ctrl.onToolsChange($event)"><div id="guide-toc" dom-region="navigation"><awsdocs-toc></awsdocs-toc></div><div id="main-column" dom-region="content" tabindex="-1"><awsdocs-view class="awsdocs-view"><div id="awsdocs-content"><head><title>Deploy and invoke Lambda durable functions with the AWS CLI - AWS Lambda</title><meta name="pdf" content="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-getting-started-cli" /><meta name="rss" content="lambda-updates.rss" /><meta name="forums" content="https://repost.aws/tags/TA5uNafDy2TpGNjidWLMSxDw" /><meta name="feedback" content="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-getting-started-cli.html" /><meta name="feedback-yes" content="feedbackyes.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-getting-started-cli.html" /><meta name="feedback-no" content="feedbackno.html?topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-getting-started-cli.html" /><meta name="keywords" content="Lambda,AWS Lambda,serverless,serverless applications,cloud computing,compute,function,Event Function,High Availability,Lambda durable functions,stateful,long-running,workflows,checkpointing,tutorial,durable functions,console,create durable function,deploy durable function,checkpoint,replay,AWS CLI,deployment,invocation,create function" /><script type="application/ld+json">
+{
+    "@context" : "https://schema.org",
+    "@type" : "BreadcrumbList",
+    "itemListElement" : [
+      {
+        "@type" : "ListItem",
+        "position" : 1,
+        "name" : "AWS",
+        "item" : "https://aws.amazon.com"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 2,
+        "name" : "AWS Lambda",
+        "item" : "https://docs.aws.amazon.com/lambda/index.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 3,
+        "name" : "Developer Guide",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 4,
+        "name" : "AWS Lambda Event Functions (formerly Lambda functions)",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/lambda-functions-chapter.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 5,
+        "name" : "Lambda durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 6,
+        "name" : "Creating Lambda durable functions",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started.html"
+      },
+      {
+        "@type" : "ListItem",
+        "position" : 7,
+        "name" : "Deploy and invoke Lambda durable functions with the AWS CLI",
+        "item" : "https://docs.aws.amazon.com/lambda/latest/dg/durable-getting-started.html"
+      }
+    ]
+}
+</script></head><body><div id="main"><div style="display: none"><a href="/pdfs/lambda/latest/dg/lambda-dg.pdf#durable-getting-started-cli" target="_blank" rel="noopener noreferrer" title="Open PDF"></a></div><div id="breadcrumbs" class="breadcrumb"><a href="/index.html">Documentation</a><a href="/lambda/index.html">AWS Lambda</a><a href="welcome.html">Developer Guide</a></div><div id="page-toc-src"><a href="#durable-cli-prerequisites">Prerequisites</a><a href="#durable-cli-create-role">Create the execution role</a><a href="#durable-cli-create-function">Create the durable function</a><a href="#durable-cli-publish-version">Publish a version</a><a href="#durable-cli-invoke">Invoke the durable function</a><a href="#durable-cli-manage-executions">Manage durable executions</a><a href="#durable-cli-update-function">Update function code</a><a href="#durable-cli-view-logs">View function logs</a><a href="#durable-cli-cleanup">Clean up resources</a><a href="#durable-cli-next-steps">Next steps</a></div><div id="main-content" class="awsui-util-container"><div id="main-col-body"><awsdocs-language-banner data-service="$ctrl.pageService"></awsdocs-language-banner><h1 class="topictitle" id="durable-getting-started-cli">Deploy and invoke Lambda durable functions with the AWS CLI</h1><div class="awsdocs-page-header-container"><awsdocs-page-header></awsdocs-page-header><awsdocs-filter-selector id="awsdocs-filter-selector"></awsdocs-filter-selector></div><p>Use the AWS CLI to create and deploy Lambda durable functions with imperative commands. This approach gives you direct control over each step of the deployment process.</p>
+    <h2 id="durable-cli-prerequisites">Prerequisites</h2>
+
+    <div class="itemizedlist">
+       
+       
+       
+    <ul class="itemizedlist"><li class="listitem"><p>Install and configure the AWS CLI. For instructions, see <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">Installing the AWS CLI</a>.</p></li><li class="listitem"><p>Create a deployment package with your function code and the durable execution SDK.</p></li><li class="listitem"><p>Create an IAM execution role with checkpoint permissions.</p></li></ul></div>
+   
+    <h2 id="durable-cli-create-role">Create the execution role</h2>
+
+    <p>Create an IAM role with permissions for basic Lambda execution and checkpoint operations.</p>
+
+    <div class="procedure"><h6 class="awsdocs-block-title">To create the execution role</h6><ol><li>
+        <p>Create a trust policy document that allows Lambda to assume the role. Save this as <code class="code">trust-policy.json</code>:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (json)--><code class="json "><span>{</span>
+  "Version": "2012-10-17",
+  "Statement": [
+    <span>{</span>
+      "Effect": "Allow",
+      "Principal": <span>{</span>
+        "Service": "lambda.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}</code></pre>
+      </li><li>
+        <p>Create the role:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws iam create-role \
+  --role-name <code class="replaceable">durable-function-role</code> \
+  --assume-role-policy-document file://trust-policy.json</code></pre>
+      </li><li>
+        <p>Attach the durable execution policy for checkpoint operations and basic execution:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws iam attach-role-policy \
+  --role-name <code class="replaceable">durable-function-role</code> \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy</code></pre>
+      </li></ol></div>
+
+    <p>The <code class="code">AWSLambdaBasicDurableExecutionRolePolicy</code> managed policy includes the required permissions for checkpoint operations (<code class="code">lambda:CheckpointDurableExecution</code> and <code class="code">lambda:GetDurableExecutionState</code>) and basic Lambda execution.</p>
+   
+    <h2 id="durable-cli-create-function">Create the durable function</h2>
+
+    <p>Create your durable function with the <code class="code">--durable-config</code> parameter.</p>
+
+    <div class="procedure"><h6 class="awsdocs-block-title">To create a durable function</h6><ol><li>
+        <p>Package your function code with dependencies into a .zip file:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">zip -r function.zip index.mjs node_modules/</code></pre>
+        <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p>For Java-based durable functions, you need to compile your function code and dependencies into a single .zip file or Java Archive (JAR) file. For more information, see <a href="./java-package.html">Deploy Java Lambda functions with .zip or JAR file archives</a>.</p></div></div>
+      </li><li>
+        <p>Create the function with durable execution enabled:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda create-function \
+  --function-name <code class="replaceable">myDurableFunction</code> \
+  --runtime nodejs22.x \
+  --role <code class="replaceable">arn:aws:iam::123456789012:role/durable-function-role</code> \
+  --handler index.handler \
+  --zip-file fileb://function.zip \
+  --durable-config '<span>{</span>"ExecutionTimeout": 3600, "RetentionPeriodInDays": 7}'</code></pre>
+      </li></ol></div>
+
+    <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p>You can only enable durable execution when creating the function. You cannot enable it on existing functions.</p></div></div>
+
+   
+    <h2 id="durable-cli-publish-version">Publish a version</h2>
+
+    <p>While durable functions can be invoked using the <code class="code">$LATEST</code> version qualifier, you must always use a qualified ARN pointing to a stable version to ensure deterministic execution of your code.</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda publish-version \
+  --function-name <code class="replaceable">myDurableFunction</code> \
+  --description "Initial version"</code></pre>
+
+    <p>The command returns the version ARN. Note the version number (for example, <code class="code">:1</code>) at the end of the ARN.</p>
+
+    <p>Optionally, create an alias that points to the version:</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda create-alias \
+  --function-name <code class="replaceable">myDurableFunction</code> \
+  --name prod \
+  --function-version 1</code></pre>
+   
+    <h2 id="durable-cli-invoke">Invoke the durable function</h2>
+
+    <p>Invoke your durable function using the qualified ARN (version or alias).</p>
+
+    <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p><b>Idempotent invocations:</b> To prevent duplicate executions when retrying failed invocations, you can provide an execution name that ensures at-most-once execution semantics. See <a href="./durable-execution-idempotency.html">Idempotency</a> for details.</p></div></div>
+
+     
+      <h6 class="awsdocs-block-title">Synchronous invocation</h6>
+      <p>For executions that complete within 30 minutes, use synchronous invocation:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda invoke \
+  --function-name <code class="replaceable">myDurableFunction:1</code> \
+  --payload '<span>{</span>"orderId": "order-12345"}' \
+  --cli-binary-format raw-in-base64-out \
+  response.json</code></pre>
+
+    <p>Or using an alias:</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda invoke \
+  --function-name <code class="replaceable">myDurableFunction:prod</code> \
+  --payload '<span>{</span>"orderId": "order-12345"}' \
+  --cli-binary-format raw-in-base64-out \
+  response.json</code></pre>
+
+     
+      <h6 class="awsdocs-block-title">Asynchronous invocation</h6>
+      <p>For long-running executions, use asynchronous invocation:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda invoke \
+  --function-name <code class="replaceable">myDurableFunction:prod</code> \
+  --invocation-type Event \
+  --payload '<span>{</span>"orderId": "order-12345"}' \
+  --cli-binary-format raw-in-base64-out \
+  response.json</code></pre>
+
+    <p>With asynchronous invocation, Lambda returns immediately. The function continues executing in the background.</p>
+
+    <div class="awsdocs-note"><div class="awsdocs-note-title"><awsui-icon name="status-info" variant="link"></awsui-icon><div class="awsdocs-block-title">Note</div></div><div class="awsdocs-note-text"><p>You can use <code class="code">$LATEST</code> for prototyping and testing in the console. For production workloads, use a published version or alias.</p></div></div>
+   
+    <h2 id="durable-cli-manage-executions">Manage durable executions</h2>
+
+    <p>Use the following commands to manage and monitor durable function executions.</p>
+
+     
+      <h6 class="awsdocs-block-title">List executions</h6>
+      <p>List all executions for a durable function:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda list-durable-executions-by-function \
+  --function-name <code class="replaceable">myDurableFunction</code></code></pre>
+
+     
+      <h6 class="awsdocs-block-title">Get execution details</h6>
+      <p>Get details about a specific execution:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda get-durable-execution \
+  --durable-execution-arn <code class="replaceable">arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:my-function-version/durable-execution/my-execution-name/my-execution-id</code></code></pre>
+
+     
+      <h6 class="awsdocs-block-title">Get execution history</h6>
+      <p>View the checkpoint history for an execution:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda get-durable-execution-history \
+  --durable-execution-arn <code class="replaceable">arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:my-function-version/durable-execution/my-execution-name/my-execution-id</code></code></pre>
+
+     
+      <h6 class="awsdocs-block-title">Stop an execution</h6>
+      <p>Stop a running durable execution:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda stop-durable-execution \
+  --durable-execution-arn <code class="replaceable">arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:my-function-version/durable-execution/my-execution-name/my-execution-id</code></code></pre>
+
+     
+      <h6 class="awsdocs-block-title">Pause an execution</h6>
+      <p>Pause a running durable execution so that Lambda stops invoking your function. In the following example, replace the execution ARN and reason with your own values:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda pause-durable-execution \
+  --durable-execution-arn <code class="replaceable">arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:my-function-version/durable-execution/my-execution-name/my-execution-id</code> \
+  --reason "<code class="replaceable">Investigating downstream errors</code>"</code></pre>
+
+    <p>This command uses the following options:</p>
+    <div class="itemizedlist">
+       
+       
+    <ul class="itemizedlist"><li class="listitem"><p><code class="code">--durable-execution-arn</code> – The ARN of the durable execution to pause.</p></li><li class="listitem"><p><code class="code">--reason</code> – (Optional) A description of why you're pausing the execution.</p></li></ul></div>
+
+     
+      <h6 class="awsdocs-block-title">Resume an execution</h6>
+      <p>Resume a paused durable execution from its last checkpoint. In the following example, replace the execution ARN with your own value:</p>
+     
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda resume-durable-execution \
+  --durable-execution-arn <code class="replaceable">arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:my-function-version/durable-execution/my-execution-name/my-execution-id</code></code></pre>
+
+    <p>This command uses the following option:</p>
+    <div class="itemizedlist">
+       
+    <ul class="itemizedlist"><li class="listitem"><p><code class="code">--durable-execution-arn</code> – The ARN of the paused durable execution to resume.</p></li></ul></div>
+
+    <p>For more information about pausing and resuming executions, see <a href="./durable-pause-resume.html">Pausing and resuming durable executions</a>.</p>
+
+    <p>To delete a durable execution that has reached a terminal state, together with its data, run the following command:</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda delete-durable-execution \
+  --durable-execution-arn <code class="replaceable">arn:aws:lambda:us-east-1:123456789012:function:myDurableFunction:my-function-version/durable-execution/my-execution-name/my-execution-id</code></code></pre>
+
+   
+    <h2 id="durable-cli-update-function">Update function code</h2>
+
+    <p>Update your durable function code and publish a new version:</p>
+
+    <div class="procedure"><h6 class="awsdocs-block-title">To update and publish a new version</h6><ol><li>
+        <p>Update the function code:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda update-function-code \
+  --function-name <code class="replaceable">myDurableFunction</code> \
+  --zip-file fileb://function.zip</code></pre>
+      </li><li>
+        <p>Wait for the update to complete:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda wait function-updated \
+  --function-name <code class="replaceable">myDurableFunction</code></code></pre>
+      </li><li>
+        <p>Publish a new version:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda publish-version \
+  --function-name <code class="replaceable">myDurableFunction</code> \
+  --description "Updated order processing logic"</code></pre>
+      </li><li>
+        <p>Update the alias to point to the new version:</p>
+        <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws lambda update-alias \
+  --function-name <code class="replaceable">myDurableFunction</code> \
+  --name prod \
+  --function-version 2</code></pre>
+      </li></ol></div>
+
+    <div class="awsdocs-note awsdocs-important"><div class="awsdocs-note-title"><awsui-icon name="status-warning" variant="error"></awsui-icon><div class="awsdocs-block-title">Important</div></div><div class="awsdocs-note-text"><p>Running executions continue using the version they started with. New invocations use the updated alias version.</p></div></div>
+   
+    <h2 id="durable-cli-view-logs">View function logs</h2>
+
+    <p>View your durable function's logs in CloudWatch Logs:</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws logs tail /aws/lambda/myDurableFunction --follow</code></pre>
+
+    <p>Filter logs for a specific execution:</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash ">aws logs filter-log-events \
+  --log-group-name /aws/lambda/myDurableFunction \
+  --filter-pattern "exec-abc123"</code></pre>
+   
+    <h2 id="durable-cli-cleanup">Clean up resources</h2>
+
+    <p>Delete your durable function and associated resources:</p>
+
+    <pre class="programlisting"><div class="code-btn-container"><div class="btn-copy-code" title="Copy"><awsui-icon name="copy"></awsui-icon></div></div><!--DEBUG: cli (bash)--><code class="bash "># Delete the function
+aws lambda delete-function --function-name <code class="replaceable">myDurableFunction</code>
+
+# Delete the IAM role policies
+aws iam detach-role-policy \
+  --role-name <code class="replaceable">durable-function-role</code> \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+aws iam detach-role-policy \
+  --role-name <code class="replaceable">durable-function-role</code> \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicDurableExecutionRolePolicy
+
+# Delete the role
+aws iam delete-role --role-name <code class="replaceable">durable-function-role</code></code></pre>
+   
+    <h2 id="durable-cli-next-steps">Next steps</h2>
+
+    <p>After deploying your durable function with the AWS CLI:</p>
+
+    <div class="itemizedlist">
+       
+       
+       
+       
+    <ul class="itemizedlist"><li class="listitem"><p>Monitor executions using the <code class="code">list-durable-executions-by-function</code> and <code class="code">get-durable-execution</code> commands</p></li><li class="listitem"><p>View checkpoint operations in AWS CloudTrail data events</p></li><li class="listitem"><p>Set up CloudWatch alarms for execution failures or long-running executions</p></li><li class="listitem"><p>Automate deployments using shell scripts or CI/CD pipelines</p></li></ul></div>
+
+    <p>For more information about AWS CLI commands for Lambda, see the <a href="https://docs.aws.amazon.com/cli/latest/reference/lambda/index.html">AWS CLI Command Reference</a>.</p>
+  <awsdocs-copyright class="copyright-print"></awsdocs-copyright><awsdocs-thumb-feedback right-edge="{{$ctrl.thumbFeedbackRightEdge}}"></awsdocs-thumb-feedback></div><noscript><div><div><div><div id="js_error_message"><p><img src="https://d1ge0kk1l5kms0.cloudfront.net/images/G/01/webservices/console/warning.png" alt="Warning" /> <strong>Javascript is disabled or is unavailable in your browser.</strong></p><p>To use the Amazon Web Services Documentation, Javascript must be enabled. Please refer to your browser's Help pages for instructions.</p></div></div></div></div></noscript><div id="main-col-footer" class="awsui-util-font-size-0"><div id="doc-conventions"><a target="_top" href="/general/latest/gr/docconventions.html">Document Conventions</a></div><div class="prev-next"><div id="previous" class="prev-link" accesskey="p" href="./durable-getting-started.html">Creating durable functions</div><div id="next" class="next-link" accesskey="n" href="./durable-getting-started-iac.html">Using Infrastructure as Code</div></div></div><awsdocs-page-utilities></awsdocs-page-utilities></div><div id="quick-feedback-yes" style="display: none;"><div class="title">Did this page help you? - Yes</div><div class="content"><p>Thanks for letting us know we're doing a good job!</p><p>If you've got a moment, please tell us what we did right so we can do more of it.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-getting-started-cli.html"></awsui-button></p></div></div><div id="quick-feedback-no" style="display: none;"><div class="title">Did this page help you? - No</div><div class="content"><p>Thanks for letting us know this page needs work. We're sorry we let you down.</p><p>If you've got a moment, please tell us how we can make the documentation better.</p><p><awsui-button id="fblink" rel="noopener noreferrer" target="_blank" text="Feedback" click="linkClick($event)" href="https://docs.aws.amazon.com/forms/aws-doc-feedback?hidden_service_name=Lambda&amp;topic_url=https://docs.aws.amazon.com/en_us/lambda/latest/dg/durable-getting-started-cli.html"></awsui-button></p></div></div></div></body></div></awsdocs-view><div class="page-loading-indicator" id="page-loading-indicator"><awsui-spinner size="large"></awsui-spinner></div></div><div id="tools-panel" dom-region="tools"><awsdocs-tools-panel id="awsdocs-tools-panel"></awsdocs-tools-panel></div></awsui-app-layout><awsdocs-cookie-banner class="doc-cookie-banner"></awsdocs-cookie-banner></div></body></html>
