@@ -1,0 +1,23 @@
+# Renomeie para imports.tf após revisar. Não destrói recursos existentes — só adota no estado Terraform.
+#
+# Pré-requisito: stack CloudFormation agent-paths-shared com DeletionPolicy Retain (ver infra/README.md).
+#
+# import {
+#   to = module.storage.aws_s3_bucket.bundle
+#   id = "agent-paths-182313261298-use2"
+# }
+#
+# import {
+#   to = module.storage.aws_s3_bucket_public_access_block.bundle
+#   id = "agent-paths-182313261298-use2"
+# }
+#
+# import {
+#   to = module.storage.aws_s3_bucket_server_side_encryption_configuration.bundle
+#   id = "agent-paths-182313261298-use2"
+# }
+#
+# import {
+#   to = module.storage.aws_s3_bucket_lifecycle_configuration.bundle
+#   id = "agent-paths-182313261298-use2"
+# }

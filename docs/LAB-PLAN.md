@@ -38,7 +38,7 @@ memory/seed.md, memory_stores/notas.yaml   # exemplo, não aplicado nos labs
 ```bash
 cd /workspace/aws-agent-paths/lab && . .venv/bin/activate
 python3 render.py bundle/demo-analyst build/cma --role-arn arn:aws:iam::182313261298:role/ClaudeManagedAgentsSessionRole
-./scripts/build_zip.sh                                     # build/agent.zip, ~14 MB, python3.13 arm64
+./scripts/build_all.sh                                     # layer.zip (~19 MB) + agent.zip (~52 KB), python3.13 arm64
 BUNDLE_LOCAL=bundle/demo-analyst python lambda/test_local.py   # emulador durable, 3 steps, status SUCCEEDED
 python3 scripts/cma_lab.py --agent-id agent_x --dry-run        # plano do Lab 1 e comando do bwrap, sem rede
 ```
@@ -263,7 +263,7 @@ Pedido do Matheus em 03/12/2026: uma tool para chamar o Databricks dele e um seg
 
 | Item | Valor | Fonte |
 |---|---|---|
-| Host | `https://dbc-562d9321-2592.cloud.databricks.com` (workspace 3020310945116198) | `~/.databrickscfg` (só host/ids lidos, sem token) |
+| Host | `https://dbc-XXXX.cloud.databricks.com` (workspace id no `~/.databrickscfg`; não commitar) | `~/.databrickscfg` (só host/ids lidos, sem token) |
 | Tipo de workspace | **Free Edition** (um warehouse serverless 2X-Small, sem APIs de conta) | `/workspace/agent-sql-seed/docs/brief.md` §L; [limitações](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) |
 | Auth no box | `auth_type = databricks-cli` (OAuth de usuário, via navegador). **O refresh token está inválido**: `databricks warehouses list` falhou (1 tentativa, sem login) | CLI v1.30.0 baixada em `lab/bin/databricks` |
 | `warehouse_id` | **não encontrado** em nenhum arquivo do box | rg em `/workspace` e `/home/box` |
@@ -316,7 +316,7 @@ TAGS="owner=matheus lab=agent-paths project=agent-paths"; B=agent-paths-18231326
 | D1 | `aws s3 sync bundle s3://$B/agents/ --region us-east-2 --exclude "*__pycache__*"` | sobe `databricks-analyst/` (7 arquivos) e reenvia o demo | ~US$ 0 |
 | D2 | `aws cloudformation deploy --region us-east-2 --stack-name agent-paths-lab2 --template-file cfn/lab2-durable-base.yaml --capabilities CAPABILITY_NAMED_IAM --tags $TAGS --parameter-overrides DatabricksSsmPrefix=/agent-paths/databricks` | a role ganha `ssm:GetParameter` só em `/agent-paths/databricks/*` e `kms:Decrypt` só `ViaService=ssm.us-east-2` | US$ 0 |
 | D3 | `aws ssm put-parameter --region us-east-2 --name /agent-paths/databricks/token --type SecureString --value "$DATABRICKS_TOKEN" --tags Key=owner,Value=matheus Key=lab,Value=agent-paths Key=project,Value=agent-paths` | 1 parâmetro SecureString (chave `aws/ssm`) | US$ 0 (standard, [SSM pricing](https://aws.amazon.com/systems-manager/pricing/)) |
-| D4 | `aws lambda update-function-configuration --region us-east-2 --function-name agentpaths-durable --environment 'Variables={MODEL_KEY=test,BUNDLE_BUCKET='$B',AGENTS_PREFIX=agents,PYDANTIC_AI_NO_BANNER=1,DATABRICKS_HOST=https://dbc-562d9321-2592.cloud.databricks.com,DATABRICKS_WAREHOUSE_ID=<ID>,DATABRICKS_SSM_PREFIX=/agent-paths/databricks,DATABRICKS_AUTH_MODE=pat}'` e `aws lambda wait function-updated-v2 ...` | env do `$LATEST` | US$ 0 |
+| D4 | `aws lambda update-function-configuration --region us-east-2 --function-name agentpaths-durable --environment 'Variables={MODEL_KEY=test,BUNDLE_BUCKET='$B',AGENTS_PREFIX=agents,PYDANTIC_AI_NO_BANNER=1,DATABRICKS_HOST=https://dbc-XXXX.cloud.databricks.com,DATABRICKS_WAREHOUSE_ID=<warehouse-id>,DATABRICKS_SSM_PREFIX=/agent-paths/databricks,DATABRICKS_AUTH_MODE=pat}'` e `aws lambda wait function-updated-v2 ...` | env do `$LATEST` | US$ 0 |
 | D5 | `aws lambda update-function-code --region us-east-2 --function-name agentpaths-durable --zip-file fileb://infra/build/agent.zip --publish` (+ `wait function-updated-v2`) | versão 2 (a 1 continua intacta para rollback) | US$ 0 |
 | D6 | `aws lambda update-alias --region us-east-2 --function-name agentpaths-durable --name live --function-version 2` | alias `live` aponta para a versão 2 | US$ 0 |
 | D7 | `aws lambda invoke ... :live --durable-execution-name dbx-001 --payload '{"agent":"databricks-analyst","sql":"SELECT current_date() AS hoje"}'` | 1 execução durável, 1 statement no warehouse | < US$ 0,001 AWS + warehouse dele |

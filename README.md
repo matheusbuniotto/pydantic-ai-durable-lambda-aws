@@ -9,7 +9,7 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 
 pytest
-cd infra/scripts && ./build_zip.sh   # gera infra/build/agent.zip
+cd infra/scripts && ./build_all.sh   # layer.zip + agent.zip (ver infra/README.md)
 ```
 
 - **Handler Lambda:** `agent.handlers.lambda_handler.handler` (ver `docs/LAB-PLAN.md`).
