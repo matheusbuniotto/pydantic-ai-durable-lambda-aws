@@ -9,4 +9,6 @@ Templates mantidos durante a migração para Terraform (`infra/dev/*`).
 
 A função Lambda durable `agentpaths-durable` foi criada pela **CLI** (`docs/LAB-PLAN.md` §2.2) — não há template CFN para ela.
 
-**Não apague estes arquivos nem os stacks até `terraform import` + `plan` estiverem limpos.** Ver `infra/README.md`.
+Os recursos principais usam **`DeletionPolicy: Retain`** para que, após `terraform import`, um `delete-stack` **não** apague bucket, role nem log group.
+
+**Não apague os stacks até** concluir a ordem em `infra/README.md` (deploy Retain → import → apply → delete-stack). Só então os templates CFN podem ser arquivados.

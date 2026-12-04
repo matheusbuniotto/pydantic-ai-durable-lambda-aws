@@ -20,13 +20,16 @@ module "agent_runner" {
 
   environment_variables = merge(
     {
-      MODEL_KEY             = "test"
-      BUNDLE_BUCKET         = var.bucket_name
-      BUNDLE_PREFIX         = var.bundle_prefix
-      PYDANTIC_AI_NO_BANNER = "1"
+      MODEL_KEY               = var.model_key
+      BUNDLE_BUCKET           = var.bucket_name
+      AGENTS_PREFIX           = var.agents_prefix
+      PYDANTIC_AI_NO_BANNER   = "1"
+      DATABRICKS_HOST         = var.databricks_host
+      DATABRICKS_WAREHOUSE_ID = var.databricks_warehouse_id
+      DATABRICKS_SSM_PREFIX   = var.databricks_ssm_prefix
+      DATABRICKS_AUTH_MODE    = var.databricks_auth_mode
     },
     var.anthropic_ssm_param != "" ? { ANTHROPIC_SSM_PARAM = var.anthropic_ssm_param } : {},
     var.openrouter_ssm_param != "" ? { OPENROUTER_SSM_PARAM = var.openrouter_ssm_param } : {},
-    var.databricks_ssm_prefix != "" ? { DATABRICKS_SSM_PREFIX = var.databricks_ssm_prefix } : {},
   )
 }

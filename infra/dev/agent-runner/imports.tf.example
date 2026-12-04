@@ -19,7 +19,7 @@
 #
 # import {
 #   to = module.agent_runner.aws_lambda_alias.live
-#   id = "agentpaths-durable:live"
+#   id = "agentpaths-durable/live"
 # }
 #
 # import {
@@ -33,4 +33,5 @@
 #
 # Depois do import, `terraform plan` pode mostrar:
 # - aws_lambda_layer_version (create) + atualização da função para anexar a layer
-# - drift mínimo em tags / environment — revise antes de apply
+# - `dev.auto.tfvars` alinha env com live (AGENTS_PREFIX, DATABRICKS_*, sem BUNDLE_PREFIX)
+# - create da layer + update para anexar — revise antes de apply

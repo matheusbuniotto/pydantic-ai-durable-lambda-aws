@@ -99,13 +99,19 @@ Recursos atuais:
 2. CFN **`agent-paths-lab2`** → role + log group (módulo `agent-runner`)
 3. CLI **`agentpaths-durable`** → função + alias `live`
 
-### Plano
+### Ordem obrigatória (CFN + Terraform em paralelo hoje)
 
-1. **Build** `layer.zip` + `agent.zip`.
-2. **`terraform init -backend=false`** em cada root; copie `imports.tf.example` → `imports.tf` e descomente.
-3. **`terraform plan -generate-config-out=generated.tf`** (opcional) ou plan manual após imports.
-4. Revise o plan: esperado **create** da `aws_lambda_layer_version` e **update** da função para anexar a layer; não deve haver `destroy` do bucket/função se os IDs baterem.
-5. **`terraform apply`** só após aprovação humana.
+Os stacks **`agent-paths-shared`** e **`agent-paths-lab2`** ainda gerenciam bucket, role e log group. Sem **Retain**, `delete-stack` apagaria o lab. Faça nesta ordem:
+
+1. **(a) Atualizar stacks CFN** com os templates deste repo (recursos com `DeletionPolicy: Retain` e `UpdateReplacePolicy: Retain` em bucket, role e log group).  
+   `aws cloudformation deploy …` nos dois stacks — sem mudar nomes físicos dos recursos.
+2. **(b) Build** `layer.zip` + `agent.zip`; **`terraform init`**; copie `imports.tf.example` → `imports.tf` e descomente; **`terraform import`** (ou blocos `import`) para bucket + sub-recursos S3, role, policy inline, log group, função, alias.
+3. **(c) `terraform plan`** em cada root — revise até **não** haver `destroy` em recursos importados; aceite **create** da layer e **update** para anexá-la à função se for o caso.
+4. **(d) `terraform apply`** (apenas após aprovação humana) para adotar gestão completa.
+5. **(e) `aws cloudformation delete-stack`** em `agent-paths-shared` e `agent-paths-lab2` — com Retain, bucket/role/log **permanecem** e passam a ser só Terraform.
+6. Só então os templates em `infra/cfn/` são descartáveis (opcionalmente arquivados).
+
+Antes do passo (a), **não** aplique Terraform que recrie bucket/role nem delete stacks CFN.
 
 Exemplos de import estão em:
 
@@ -122,10 +128,16 @@ terraform import 'module.storage.aws_s3_bucket.bundle' agent-paths-182313261298-
 terraform import 'module.agent_runner.aws_iam_role.lambda' agentpaths-durable-role
 terraform import 'module.agent_runner.aws_cloudwatch_log_group.lambda' /aws/lambda/agentpaths-durable
 terraform import 'module.agent_runner.aws_lambda_function.agent' agentpaths-durable
-terraform import 'module.agent_runner.aws_lambda_alias.live' agentpaths-durable:live
+terraform import 'module.agent_runner.aws_lambda_alias.live' agentpaths-durable/live
 ```
 
-Recursos filhos do S3 (encryption, lifecycle, public access block) podem exigir imports adicionais ou um único apply que alinha drift — revise o plan.
+Importe também os sub-recursos S3 (ids = nome do bucket) — ver `infra/dev/storage/imports.tf.example`:
+
+```bash
+terraform import 'module.storage.aws_s3_bucket_public_access_block.bundle' agent-paths-182313261298-use2
+terraform import 'module.storage.aws_s3_bucket_server_side_encryption_configuration.bundle' agent-paths-182313261298-use2
+terraform import 'module.storage.aws_s3_bucket_lifecycle_configuration.bundle' agent-paths-182313261298-use2
+```
 
 ### Lacunas do provider
 

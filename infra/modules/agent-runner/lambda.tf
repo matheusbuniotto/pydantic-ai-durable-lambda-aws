@@ -35,8 +35,9 @@ resource "aws_lambda_function" "agent" {
   }
 
   logging_config {
-    log_format = "Text"
-    log_group  = aws_cloudwatch_log_group.lambda.name
+    log_format            = "JSON"
+    application_log_level = "INFO"
+    log_group             = aws_cloudwatch_log_group.lambda.name
   }
 
   timeouts {
